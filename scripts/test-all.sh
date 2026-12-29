@@ -4,6 +4,11 @@
 source "$(dirname "$0")/common.sh"
 failed=0
 
+java=$(grep -oP '(?<=<maven.compiler.release>)\d+' pom.xml)
+mvn -v | grep -q "Java version: $java" || { echo "Maven does not use Java $java:"; mvn -v | grep 'Java version'; exit 1; }
+# or a build that stops early counts the reports of the last run
+find . -type d \( -name surefire-reports -o -name failsafe-reports \) -path '*/target/*' -prune -exec rm -rf {} +
+
 dc down >/dev/null 2>&1
 dc up -d --build mysql kafka dynamodblocal dynamodblocal-init >/dev/null 2>&1
 wait_for_mysql || exit 1
