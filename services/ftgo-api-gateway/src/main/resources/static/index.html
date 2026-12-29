@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FTGO</title>
+</head>
+<body>
+<h1>FTGO</h1>
+<p id="who">...</p>
+<a id="login" href="/oauth2/authorization/ftgo" hidden>Log in</a>
+<form id="logout" method="post" action="/logout" hidden>
+  <input type="hidden" name="_csrf">
+  <button>Log out</button>
+</form>
+<script>
+  // Only to try the login. The real user interface replaces this page.
+  const show = id => document.getElementById(id).hidden = false;
+  const who = text => document.getElementById('who').textContent = text;
+  fetch('/me').then(async response => {
+    if (response.status === 401) {
+      who('Nobody is logged in.');
+      return show('login');
+    }
+    const me = await response.json();
+    who('Hello ' + me.name + (me.roles.length ? ' (' + me.roles.join(', ') + ')' : ''));
+    document.querySelector('[name=_csrf]').value = document.cookie.match(/XSRF-TOKEN=([^;]+)/)[1];
+    show('logout');
+  });
+</script>
+</body>
+</html>

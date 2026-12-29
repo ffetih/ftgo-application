@@ -70,6 +70,18 @@ public class ApiGatewayIntegrationTest {
     }
 
     @Test
+    public void shouldRejectPostThatOnlyHasACookie() {
+
+        // what a page of somebody else can do: the browser adds the cookie, but the page cannot read it
+        HttpStatusCode status = WebClient.create("http://localhost:" + port + "/orders")
+                .post().cookie("SESSION", "stolen").exchangeToMono(r -> r.releaseBody().thenReturn(r.statusCode())).block();
+
+        assertEquals(HttpStatus.FORBIDDEN, status);
+        verify(0, anyRequestedFor(anyUrl()));
+
+    }
+
+    @Test
     public void shouldForbidOrderOfAnotherConsumer() {
 
         stubFor(get(urlEqualTo("/orders/1")).willReturn(aResponse().withStatus(403)));

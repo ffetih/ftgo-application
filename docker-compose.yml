@@ -285,6 +285,8 @@ services:
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
       # localhost is the container itself in here, so the keys come from another address
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/ftgo/protocol/openid-connect/certs
+      FTGO_LOGIN_BROWSERURL: http://localhost:8190/realms/ftgo
+      FTGO_LOGIN_SERVERURL: http://keycloak:8080/realms/ftgo
 
   otel-collector:
     image: otel/opentelemetry-collector:$OTEL_COLLECTOR_VERSION

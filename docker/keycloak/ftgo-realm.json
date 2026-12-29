@@ -23,6 +23,21 @@
       "publicClient": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true
+    },
+    {
+      "clientId": "ftgo-web",
+      "description": "The login page for the browser, used by the API gateway",
+      "publicClient": false,
+      "secret": "ftgo-web-test-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8087/login/oauth2/code/ftgo"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:8087/",
+        "pkce.code.challenge.method": "S256"
+      }
     }
   ],
   "users": [
