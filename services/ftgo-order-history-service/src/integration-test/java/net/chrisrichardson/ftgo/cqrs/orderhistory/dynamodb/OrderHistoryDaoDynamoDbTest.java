@@ -10,28 +10,25 @@ import net.chrisrichardson.ftgo.cqrs.orderhistory.OrderHistoryFilter;
 import net.chrisrichardson.ftgo.orderservice.api.events.OrderLineItem;
 import net.chrisrichardson.ftgo.orderservice.api.events.OrderState;
 import org.joda.time.DateTime;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 import java.util.List;
 import java.util.Optional;
 
 import static java.util.Collections.singleton;
 import static java.util.Collections.singletonList;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@RunWith(SpringJUnit4ClassRunner.class)
 @SpringBootTest(classes = {OrderHistoryDaoDynamoDbTest.OrderHistoryDaoDynamoDbTestConfiguration.class})
 public class OrderHistoryDaoDynamoDbTest {
 
@@ -53,7 +50,7 @@ public class OrderHistoryDaoDynamoDbTest {
   private Optional<SourceEvent> eventSource;
   private long restaurantId;
 
-  @Before
+  @BeforeEach
   public void setup() {
     consumerId = "consumerId" + System.currentTimeMillis();
     orderId = "orderId" + System.currentTimeMillis();
@@ -170,7 +167,7 @@ public class OrderHistoryDaoDynamoDbTest {
 
   private Order assertContainsOrderId(String orderId, List<Order> orders) {
     Optional<Order> order = orders.stream().filter(o -> o.getOrderId().equals(orderId)).findFirst();
-    assertTrue("Order not found", order.isPresent());
+    assertTrue(order.isPresent(), "Order not found");
     return order.get();
   }
 

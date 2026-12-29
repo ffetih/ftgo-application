@@ -231,7 +231,7 @@
           <artifactId>spring-cloud-contract-maven-plugin</artifactId>
           <version>${spring-cloud-contract.version}</version>
           <configuration>
-            <testFramework>JUNIT</testFramework>
+            <testFramework>JUNIT5</testFramework>
           </configuration>
         </plugin>
         <plugin>

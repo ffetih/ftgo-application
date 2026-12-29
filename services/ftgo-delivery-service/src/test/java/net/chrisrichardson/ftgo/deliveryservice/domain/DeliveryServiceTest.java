@@ -2,8 +2,8 @@ package net.chrisrichardson.ftgo.deliveryservice.domain;
 
 import net.chrisrichardson.ftgo.deliveryservice.api.web.DeliveryActionType;
 import net.chrisrichardson.ftgo.deliveryservice.api.web.DeliveryState;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.time.LocalDateTime;
@@ -11,8 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.*;
-import static org.mockito.ArgumentMatchers.any;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
@@ -32,7 +31,7 @@ public class DeliveryServiceTest {
   private DeliveryService deliveryService;
   private Restaurant restaurant;
 
-  @Before
+  @BeforeEach
   public void setUp() {
     this.restaurantRepository = mock(RestaurantRepository.class);
     this.deliveryRepository = mock(DeliveryRepository.class);

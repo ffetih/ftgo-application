@@ -273,6 +273,7 @@
       <version>${cucumber.version}</version>
       <scope>test</scope>
     </dependency>
+    <!-- runs the Cucumber scenarios, they use a JUnit 4 runner -->
     <dependency>
       <groupId>org.junit.vintage</groupId>
       <artifactId>junit-vintage-engine</artifactId>

@@ -13,23 +13,20 @@ import net.chrisrichardson.ftgo.orderservice.api.OrderServiceChannels;
 import net.chrisrichardson.ftgo.orderservice.api.events.OrderCreatedEvent;
 import net.chrisrichardson.ftgo.orderservice.api.events.OrderDetails;
 import net.chrisrichardson.ftgo.restaurantservice.RestaurantServiceChannels;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.Collections;
 
 import static io.restassured.RestAssured.given;
+import static org.junit.jupiter.api.Assertions.*;
 import static io.eventuate.util.test.async.Eventually.eventually;
-import static org.junit.Assert.*;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest(classes = DeliveryServiceInProcessComponentTest.Config.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class DeliveryServiceInProcessComponentTest {
@@ -77,7 +74,7 @@ public class DeliveryServiceInProcessComponentTest {
   }
 
   private String baseUrl(int port, String path, String... pathElements) {
-    assertNotNull("host", host);
+    assertNotNull(host, "host");
 
     StringBuilder sb = new StringBuilder("http://");
     sb.append(host);

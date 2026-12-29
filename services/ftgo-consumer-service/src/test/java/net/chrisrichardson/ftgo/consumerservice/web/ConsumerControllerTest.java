@@ -9,8 +9,8 @@ import net.chrisrichardson.ftgo.common.CommonJsonMapperInitializer;
 import net.chrisrichardson.ftgo.common.PersonName;
 import net.chrisrichardson.ftgo.consumerservice.domain.Consumer;
 import net.chrisrichardson.ftgo.consumerservice.domain.ConsumerService;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
@@ -31,7 +31,7 @@ public class ConsumerControllerTest {
   private ConsumerService consumerService;
   private Consumer consumer;
 
-  @Before
+  @BeforeEach
   public void setUp() {
     consumerService = mock(ConsumerService.class);
     consumerController = new ConsumerController(consumerService);

@@ -13,8 +13,8 @@ import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestMessageConsumer2 {
 
@@ -56,7 +56,7 @@ public class TestMessageConsumer2 {
       }
       assertNotNull(m);
       System.out.println("Testing message: " + m);
-      assertTrue("Failed predicate", predicate.test(m));
+      assertTrue(predicate.test(m), "Failed predicate");
       return m;
     });
   }

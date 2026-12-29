@@ -7,11 +7,11 @@ import net.chrisrichardson.ftgo.restaurantservice.domain.MenuItem;
 import net.chrisrichardson.ftgo.restaurantservice.domain.RestaurantMenu;
 import net.chrisrichardson.ftgo.testutil.jsonschema.ValidatingJSONMapper;
 import org.json.JSONException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class RestaurantCreatedSerializationTest {
 

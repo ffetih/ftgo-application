@@ -11,8 +11,8 @@ import net.chrisrichardson.ftgo.kitchenservice.api.CreateTicket;
 import net.chrisrichardson.ftgo.kitchenservice.api.KitchenServiceChannels;
 import net.chrisrichardson.ftgo.orderservice.api.OrderServiceChannels;
 import net.chrisrichardson.ftgo.orderservice.sagaparticipants.*;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import static io.eventuate.tram.sagas.testing.SagaUnitTestSupport.given;
 import static net.chrisrichardson.ftgo.orderservice.OrderDetailsMother.*;
@@ -25,7 +25,7 @@ public class CreateOrderSagaTest {
   private ConsumerServiceProxy consumerServiceProxy = new ConsumerServiceProxy();
   private AccountingServiceProxy accountingServiceProxy = new AccountingServiceProxy();
 
-  @BeforeClass
+  @BeforeAll
   public static void initialize() {
     CommonJsonMapperInitializer.registerMoneyModule();
   }

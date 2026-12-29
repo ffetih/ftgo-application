@@ -21,8 +21,8 @@ import net.chrisrichardson.ftgo.orderservice.api.web.CreateOrderRequest;
 import net.chrisrichardson.ftgo.orderservice.api.web.ReviseOrderRequest;
 import io.eventuate.util.test.async.Eventually;
 import net.chrisrichardson.ftgo.testutil.FtgoTestUtil;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -31,8 +31,8 @@ import java.util.Collections;
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.CoreMatchers.equalTo;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class EndToEndTests {
 
@@ -51,7 +51,7 @@ public class EndToEndTests {
   private long courierId;
 
   private String baseUrl(int port, String path, String... pathElements) {
-    assertNotNull("host", host);
+    assertNotNull(host, "host");
 
     StringBuilder sb = new StringBuilder("http://");
     sb.append(host);
@@ -114,7 +114,7 @@ public class EndToEndTests {
     return baseUrl(apiGatewayPort, "orders", pathElements);
   }
 
-  @BeforeClass
+  @BeforeAll
   public static void initialize() {
     CommonJsonMapperInitializer.registerMoneyModule();
 

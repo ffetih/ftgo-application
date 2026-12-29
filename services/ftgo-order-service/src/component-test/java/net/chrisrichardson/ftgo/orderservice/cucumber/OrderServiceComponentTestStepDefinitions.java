@@ -45,7 +45,7 @@ import static io.eventuate.tram.commands.consumer.CommandHandlerReplyBuilder.wit
 import static io.eventuate.util.test.async.Eventually.eventually;
 import static io.restassured.RestAssured.given;
 import static java.util.Collections.singleton;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 @CucumberContextConfiguration

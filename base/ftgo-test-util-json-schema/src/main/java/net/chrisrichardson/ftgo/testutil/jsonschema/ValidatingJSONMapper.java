@@ -9,12 +9,12 @@ import org.everit.json.schema.loader.SchemaLoader;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 
 import java.io.IOException;
 import java.io.InputStream;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class ValidatingJSONMapper {
 
@@ -35,7 +35,7 @@ public class ValidatingJSONMapper {
         public InputStream get(String url) {
           String path = StringUtils.substringBeforeLast(schemaPath, "/") + "/" + url;
           InputStream is = ValidatingJSONMapper.class.getResourceAsStream(path);
-          Assert.assertNotNull(path, is);
+          Assertions.assertNotNull(is, path);
           return is;
         }
       });

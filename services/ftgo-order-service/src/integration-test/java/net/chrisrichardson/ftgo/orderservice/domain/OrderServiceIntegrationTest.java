@@ -17,8 +17,7 @@ import net.chrisrichardson.ftgo.orderservice.service.OrderCommandHandlersConfigu
 import net.chrisrichardson.ftgo.orderservice.web.MenuItemIdAndQuantity;
 import net.chrisrichardson.ftgo.orderservice.web.OrderWebConfiguration;
 import net.chrisrichardson.ftgo.testutil.FtgoTestUtil;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,12 +26,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.Collections;
 import java.util.function.Predicate;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest(classes = OrderServiceIntegrationTest.TestConfiguration.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties="eventuate.database.schema=eventuate"
@@ -90,9 +87,8 @@ public class OrderServiceIntegrationTest {
     domainEventPublisher.publish("net.chrisrichardson.ftgo.restaurantservice.domain.Restaurant", RESTAURANT_ID,
             Collections.singletonList(RestaurantMother.makeAjantaRestaurantCreatedEvent()));
 
-    Eventually.eventually(() -> {
-      FtgoTestUtil.assertPresent(restaurantRepository.findById(Long.parseLong(RESTAURANT_ID)));
-    });
+    Eventually.eventually(() ->
+      FtgoTestUtil.assertPresent(restaurantRepository.findById(Long.parseLong(RESTAURANT_ID))));
 
     long consumerId = 1511300065921L;
 
