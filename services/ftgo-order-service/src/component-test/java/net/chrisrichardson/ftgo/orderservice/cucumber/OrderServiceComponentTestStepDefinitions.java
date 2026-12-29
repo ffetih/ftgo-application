@@ -1,10 +1,11 @@
 package net.chrisrichardson.ftgo.orderservice.cucumber;
 
-import cucumber.api.java.Before;
-import cucumber.api.java.en.And;
-import cucumber.api.java.en.Given;
-import cucumber.api.java.en.Then;
-import cucumber.api.java.en.When;
+import io.cucumber.java.Before;
+import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import io.cucumber.spring.CucumberContextConfiguration;
 import io.eventuate.tram.spring.commands.consumer.TramCommandReplyProducerConfiguration;
 import io.eventuate.tram.spring.jdbckafka.TramJdbcKafkaConfiguration;
 import io.eventuate.tram.events.publisher.DomainEventPublisher;
@@ -47,6 +48,7 @@ import static java.util.Collections.singleton;
 import static org.junit.Assert.*;
 
 
+@CucumberContextConfiguration
 @SpringBootTest(classes = OrderServiceComponentTestStepDefinitions.TestConfiguration.class, webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ContextConfiguration
 public class OrderServiceComponentTestStepDefinitions {
@@ -114,8 +116,8 @@ public class OrderServiceComponentTestStepDefinitions {
 
   public enum CreditCardType { valid, expired}
 
-  @Given("using a(.?) (.*) credit card")
-  public void useCreditCard(String ignore, CreditCardType creditCard) {
+  @Given("^using an? (.*) credit card$")
+  public void useCreditCard(CreditCardType creditCard) {
     switch (creditCard) {
       case valid :
         sagaParticipantStubManager
@@ -163,7 +165,7 @@ public class OrderServiceComponentTestStepDefinitions {
             post(baseUrl("/orders"));
   }
 
-  @Then("the order should be (.*)")
+  @Then("^the order should be (.*)$")
   public void theOrderShouldBeInState(String desiredOrderState) {
 
       // TODO This doesn't make sense when the `OrderService` is live => duplicate replies
@@ -196,7 +198,7 @@ public class OrderServiceComponentTestStepDefinitions {
 
   }
 
-  @And("an (.*) event should be published")
+  @And("^an (.*) event should be published$")
   public void verifyEventPublished(String expectedEventClass) {
     messageTracker.assertDomainEventPublished("net.chrisrichardson.ftgo.orderservice.domain.Order",
             findEventClass(expectedEventClass, "net.chrisrichardson.ftgo.orderservice.domain", "net.chrisrichardson.ftgo.orderservice.api.events"));

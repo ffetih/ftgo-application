@@ -1,7 +1,4 @@
-"""Compares the tests that just ran with baseline-tests.txt, name by name.
-
-Cucumber scenarios are left out: Gradle and Maven name them differently.
-"""
+"""Compares the tests that just ran with baseline-tests.txt, name by name."""
 import glob
 import os
 import sys
@@ -16,8 +13,6 @@ def read(*patterns):
         for path in glob.glob(pattern, recursive=True):
             for case in ET.parse(path).getroot().iter('testcase'):
                 name = f"{case.get('classname')}.{case.get('name')}"
-                if 'Scenario' in name or 'cucumber' in name or '.lambda.' in name:
-                    continue
                 tests[name] = not any(x.tag in ('failure', 'error', 'skipped') for x in case)
     return tests
 

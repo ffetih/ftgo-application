@@ -1,3 +1,5 @@
+Place Order.Order authorized
+Place Order.Order rejected due to expired credit card
 net.chrisrichardson.ftgo.accountingservice.messaging.AccountingServiceCommandHandlerTest.shouldReply
 net.chrisrichardson.ftgo.apiagateway.ApiGatewayIntegrationTest.shouldProxyCreateOrder
 net.chrisrichardson.ftgo.apiagateway.ApiGatewayIntegrationTest.shouldProxyGetOrderDetails

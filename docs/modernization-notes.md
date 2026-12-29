@@ -7,7 +7,7 @@ One thing changes per step. After each step `scripts/test-all.sh` must run the s
 | 0. Baseline: Gradle, Java 8, Spring Boot 2.2 | done | `baseline-green` |
 | 1. Gradle to Maven | done | `maven-only` |
 | 2. Spring Boot 2.2 to 2.7, still Java 8 | done | `boot-2.7` |
-| 3. Java 8 to 17 | | |
+| 3. Java 8 to 17 | done | `java-17` |
 | 4. Spring Boot 3, `javax` to `jakarta`, Sleuth to Micrometer Tracing | | |
 | 5. Java 25 | | |
 | 5b. Login with Keycloak | | |
@@ -111,3 +111,21 @@ What we learned: each level found problems that the level before could not see.
 3. Contract tests found invalid JSON and the gRPC and Netty mismatch.
 4. Only starting the containers found the JAXB and canvas problems.
 5. Only the component test found the missing import in the saga test library.
+
+## Step 3: Java 8 to 17
+
+One line in the root POM: `maven.compiler.release` is 17. Unlike `source` and `target`, `release` also stops
+the code from using JDK classes that do not exist in that version.
+
+The services already ran on Java 17 inside Docker, so only the build and the tests were new.
+
+What broke:
+
+- **Cucumber 1.2.5 does not work on Java 17.** It contains an old XStream that opens the private field
+  `TreeMap.comparator`. Java 17 forbids that (`InaccessibleObjectException`), the same kind of error as JAXB in step 2.
+  Upgraded to Cucumber 7.34.9 instead of opening the module with `--add-opens`.
+- **New Cucumber reads step texts differently.** A plain text is a Cucumber expression, a text with `^` and `$`
+  is a regular expression. The class that starts Spring needs `@CucumberContextConfiguration`.
+
+Our own mistake: `compare_tests.py` skipped every Cucumber scenario, so it printed `broken=0` while the scenarios
+failed. Only the Maven exit code showed the problem. The two scenarios are now part of the baseline: 72 tests.
