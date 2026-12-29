@@ -19,6 +19,14 @@ The application and its design are his work. The modernization is mine.
 | 7 | Spring Boot 4 | planned |
 |===
 
+== What comes next
+
+After the upgrade the application gets new parts, again one at a time:
+
+* *Spring Security and Keycloak:* today anyone can read the orders of any customer.
+* *Spring Modulith:* check the module boundaries inside a service with a test.
+* *Argo CD:* deploy to Kubernetes from Git.
+
 == How I know that it still works
 
 One thing changes per step. After each step the same 72 tests run again and are compared by name with the baseline:

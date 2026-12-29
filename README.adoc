@@ -18,6 +18,12 @@ The application and its design are his work. The modernization is mine.
 | 7 | Spring Boot 4 | planned |
 |===
 
+After the upgrade the application gets new parts, again one at a time:
+
+* *Spring Security and Keycloak:* today anyone can read the orders of any customer.
+* *Spring Modulith:* check the module boundaries inside a service with a test.
+* *Argo CD:* deploy to Kubernetes from Git.
+
 *How I know that it still works:* one script runs the same 72 tests after every step and compares them by name with
 the baseline: unit, integration, contract, component and end-to-end tests, with real MySQL, Kafka and DynamoDB.
 A step is done only when no test is missing or broken and all 8 services are healthy.
