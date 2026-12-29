@@ -1,9 +1,11 @@
 package net.chrisrichardson.ftgo.orderservice.sagaparticipants;
 
+import io.eventuate.common.json.mapper.JSonMapper;
+import io.eventuate.tram.sagas.orchestration.CommandWithDestinationAndType;
+import io.eventuate.tram.sagas.orchestration.SagaCommandProducer;
 import io.eventuate.tram.sagas.spring.inmemory.TramSagaInMemoryConfiguration;
-import io.eventuate.tram.sagas.spring.testing.contract.EventuateTramSagasSpringCloudContractSupportConfiguration;
-import io.eventuate.tram.sagas.spring.testing.contract.SagaMessagingTestHelper;
-import io.eventuate.tram.spring.cloudcontractsupport.EventuateTramRoutesConfigurer;
+import io.eventuate.tram.sagas.spring.orchestration.SagaOrchestratorConfiguration;
+import io.eventuate.tram.spring.testing.cloudcontract.ContractVerifierEventuateTramConfiguration;
 import net.chrisrichardson.ftgo.kitchenservice.api.CreateTicket;
 import net.chrisrichardson.ftgo.kitchenservice.api.CreateTicketReply;
 import net.chrisrichardson.ftgo.kitchenservice.api.TicketDetails;
@@ -15,15 +17,20 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cloud.contract.stubrunner.BatchStubRunner;
+import org.springframework.cloud.contract.spec.Contract;
+import org.springframework.cloud.contract.stubrunner.StubFinder;
 import org.springframework.cloud.contract.stubrunner.spring.AutoConfigureStubRunner;
+import org.springframework.cloud.contract.verifier.messaging.internal.ContractVerifierMessage;
+import org.springframework.cloud.contract.verifier.messaging.internal.ContractVerifierMessaging;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Map;
 
 import static net.chrisrichardson.ftgo.orderservice.OrderDetailsMother.CHICKEN_VINDALOO_QUANTITY;
 import static net.chrisrichardson.ftgo.orderservice.RestaurantMother.*;
@@ -41,14 +48,8 @@ public class KitchenServiceProxyIntegrationTest {
 
   @Configuration
   @EnableAutoConfiguration
-  @Import({TramSagaInMemoryConfiguration.class, EventuateTramSagasSpringCloudContractSupportConfiguration.class})
+  @Import({TramSagaInMemoryConfiguration.class, SagaOrchestratorConfiguration.class, ContractVerifierEventuateTramConfiguration.class})
   public static class TestConfiguration {
-
-
-    @Bean
-    public EventuateTramRoutesConfigurer eventuateTramRoutesConfigurer(BatchStubRunner batchStubRunner) {
-      return new EventuateTramRoutesConfigurer(batchStubRunner);
-    }
 
     @Bean
     public KitchenServiceProxy kitchenServiceProxy() {
@@ -57,22 +58,47 @@ public class KitchenServiceProxyIntegrationTest {
   }
 
   @Autowired
-  private SagaMessagingTestHelper sagaMessagingTestHelper;
+  private SagaCommandProducer sagaCommandProducer;
+
+  @Autowired
+  private ContractVerifierMessaging<?> contractVerifierMessaging;
+
+  @Autowired
+  private StubFinder stubFinder;
 
   @Autowired
   private KitchenServiceProxy kitchenServiceProxy;
 
   @Test
-  public void shouldSuccessfullyCreateTicket() {
+  public void shouldSuccessfullyCreateTicket() throws Exception {
     CreateTicket command = new CreateTicket(AJANTA_ID, OrderDetailsMother.ORDER_ID,
             new TicketDetails(Collections.singletonList(new TicketLineItem(CHICKEN_VINDALOO_MENU_ITEM_ID, CHICKEN_VINDALOO, CHICKEN_VINDALOO_QUANTITY))));
     CreateTicketReply expectedReply = new CreateTicketReply(OrderDetailsMother.ORDER_ID);
     String sagaType = CreateOrderSaga.class.getName();
 
-    CreateTicketReply reply = sagaMessagingTestHelper.sendAndReceiveCommand(kitchenServiceProxy.create, command, CreateTicketReply.class, sagaType);
+    String channel = kitchenServiceProxy.create.getCommandChannel();
 
-    assertEquals(expectedReply, reply);
+    sagaCommandProducer.sendCommands(sagaType, "1",
+            Collections.singletonList(CommandWithDestinationAndType.command(channel, null, command)), sagaType + "-reply");
 
+    // the command that we send is the command in the contract
+    Map<?, ?> expectedCommand = (Map<?, ?>) contract("createTicket").getMetadata().get("command");
+    ContractVerifierMessage sent = contractVerifierMessaging.receive(channel);
+    assertEquals(expectedCommand.get("type"), sent.getHeader("command_type"));
+    assertEquals(JSonMapper.objectMapper.readTree((String) expectedCommand.get("body")),
+            JSonMapper.objectMapper.readTree((String) sent.getPayload()));
+
+    // we understand the reply in the contract
+    stubFinder.trigger("createTicket");
+    ContractVerifierMessage reply = contractVerifierMessaging.receive(sagaType + "-reply");
+    assertEquals(expectedReply, JSonMapper.fromJson((String) reply.getPayload(), CreateTicketReply.class));
+  }
+
+  private Contract contract(String label) {
+    return stubFinder.getContracts().values().stream()
+            .flatMap(Collection::stream)
+            .filter(contract -> label.equals(contract.getLabel()))
+            .findFirst().get();
   }
 
 }

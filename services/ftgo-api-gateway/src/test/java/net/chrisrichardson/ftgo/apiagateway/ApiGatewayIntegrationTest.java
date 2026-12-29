@@ -3,10 +3,8 @@ package net.chrisrichardson.ftgo.apiagateway;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
 import net.chrisrichardson.ftgo.apiagateway.orders.OrderDetails;
 import net.chrisrichardson.ftgo.apiagateway.proxies.OrderInfo;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Value;

@@ -8,7 +8,7 @@ One thing changes per step. After each step `scripts/test-all.sh` must run the s
 | 1. Gradle to Maven | done | `maven-only` |
 | 2. Spring Boot 2.2 to 2.7, still Java 8 | done | `boot-2.7` |
 | 3. Java 8 to 17 | done | `java-17` |
-| 4. Spring Boot 3, `javax` to `jakarta`, Sleuth to Micrometer Tracing | | |
+| 4. Spring Boot 3, `javax` to `jakarta`, Sleuth to Micrometer Tracing | in progress | |
 | 5. Java 25 | | |
 | 5b. Login with Keycloak | | |
 | 6. Spring Boot 4 | | |
@@ -129,3 +129,51 @@ What broke:
 
 Our own mistake: `compare_tests.py` skipped every Cucumber scenario, so it printed `broken=0` while the scenarios
 failed. Only the Maven exit code showed the problem. The two scenarios are now part of the baseline: 72 tests.
+
+## Step 4: Spring Boot 2.7 to 3.5
+
+| Library | Before | After |
+|---|---|---|
+| Spring Boot | 2.7.18 | 3.5.16 |
+| Spring Cloud | 2021.0.9 | 2025.0.3 |
+| Eventuate platform | 2023.1 | 2026.0 |
+| springdoc | 1.8.0 | 2.10.3 |
+| gRPC | 1.60.0 | 1.82.4 |
+
+### javax to jakarta with a Maven profile
+
+The Apache Tomcat migration tool changes our own sources, in place, before anything is compiled:
+
+    mvn -N -Pjakarta initialize
+
+Result: 78 imports in 29 files, in a commit of their own, so the manual changes stay easy to review.
+
+- **It knows which packages moved.** `javax.persistence` changes, `javax.sql` belongs to the JDK and stays.
+  A simple search and replace would break that.
+- **Use the profile `EE` of the tool.** Its default profile does not change `javax.validation`.
+- **Keep it away from `pom.xml`.** It also changes XML files and would create artifact names that do not exist.
+- **It can run again.** Files that are already changed stay the same.
+- **When a library has no jakarta version,** the same tool can convert its jar in every build. We did not need that.
+
+The jakarta API alone is not enough. With Boot 2.7 the code would compile, but Hibernate 5 looks for
+`javax.persistence` and would not see the entities. The imports and Spring Boot must change together.
+
+The profile is temporary and will be removed at the end of this step.
+
+### What broke in the main code
+
+- **Sleuth is gone.** Now `micrometer-tracing-bridge-brave` and `zipkin-reporter-brave`. A `WebClient` must come from
+  the injected `WebClient.Builder`, otherwise the trace headers are not sent.
+- **commons-lang 2 is gone.** Eventuate brought it, now it brings `commons-lang3`. Same classes, 55 imports.
+- **Removed methods that were deprecated for years:** `Assert.notNull` without a message (Spring),
+  `mappingException` (Jackson), `BodyInserters.fromObject` (WebFlux).
+- **HTTP status is no longer an enum,** so `switch` does not work on `ClientResponse.statusCode()`.
+- **Microservice canvas is removed until Boot 4.** Version 0.14 for Boot 3 has a branch on GitHub, but it was never
+  published to Maven Central. Version 0.15 is for Boot 4. Lesson: source code on GitHub is not a release.
+
+### What changed in the contract tests
+
+- **Spring Cloud Contract 4 has no `messageFrom`.** A contract cannot say "when this command arrives" any more.
+  The command is now in the `metadata` of the contract. The kitchen test sends it, the order test checks it.
+- The contracts for the accounting and consumer services were changed in the same way. No test uses them, but the
+  build still reads every contract to create the stubs.

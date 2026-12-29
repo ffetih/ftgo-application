@@ -1,17 +1,19 @@
 package contracts.messaging;
 
+import static groovy.json.JsonOutput.toJson
+
+def command = [
+    type: 'net.chrisrichardson.ftgo.kitchenservice.api.ConfirmCreateTicket',
+    body: '''{"ticketId":1}'''
+]
+
 org.springframework.cloud.contract.spec.Contract.make {
     name 'confirmCreateTicket'
     label 'confirmCreateTicket'
+    // both sides read the command from here: the kitchen test sends it, the order test checks it
+    metadata([command: command])
     input {
-        messageFrom('kitchenService')
-        messageBody('''{"ticketId":1}''')
-        messageHeaders {
-            header('command_type','net.chrisrichardson.ftgo.kitchenservice.api.ConfirmCreateTicket')
-            header('command_saga_type','net.chrisrichardson.ftgo.orderservice.sagas.createorder.CreateOrderSaga')
-            header('command_saga_id',$(consumer(regex('[0-9a-f]{16}-[0-9a-f]{16}'))))
-            header('command_reply_to', 'net.chrisrichardson.ftgo.orderservice.sagas.createorder.CreateOrderSaga-reply')
-        }
+        triggeredBy("sendCommand(${toJson(command.type)}, ${toJson(command.body)})".toString())
     }
     outputMessage {
         sentTo('net.chrisrichardson.ftgo.orderservice.sagas.createorder.CreateOrderSaga-reply')

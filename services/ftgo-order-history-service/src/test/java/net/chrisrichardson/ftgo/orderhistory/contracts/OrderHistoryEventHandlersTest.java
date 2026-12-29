@@ -5,7 +5,9 @@ import io.eventuate.tram.spring.consumer.common.TramNoopDuplicateMessageDetector
 import io.eventuate.tram.spring.inmemory.TramInMemoryCommonConfiguration;
 import io.eventuate.tram.messaging.common.ChannelMapping;
 import io.eventuate.tram.messaging.common.DefaultChannelMapping;
-import io.eventuate.tram.spring.cloudcontractsupport.EventuateContractVerifierConfiguration;
+import io.eventuate.tram.messaging.common.Message;
+import io.eventuate.tram.messaging.producer.MessageProducer;
+import io.eventuate.tram.spring.testing.cloudcontract.EventuateTramMessageVerifierSender;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.OrderHistoryDao;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.Order;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.SourceEvent;
@@ -18,6 +20,7 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.contract.stubrunner.StubFinder;
 import org.springframework.cloud.contract.stubrunner.spring.AutoConfigureStubRunner;
+import org.springframework.cloud.contract.verifier.messaging.MessageVerifierSender;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -47,9 +50,13 @@ public class OrderHistoryEventHandlersTest {
   @Import({OrderHistoryServiceMessagingConfiguration.class,
           TramCommandProducerConfiguration.class,
           TramInMemoryCommonConfiguration.class,
-          TramNoopDuplicateMessageDetectorConfiguration.class,
-          EventuateContractVerifierConfiguration.class})
+          TramNoopDuplicateMessageDetectorConfiguration.class})
   public static class TestConfiguration {
+
+    @Bean
+    public MessageVerifierSender<Message> messageVerifierSender(MessageProducer messageProducer) {
+      return new EventuateTramMessageVerifierSender(messageProducer);
+    }
 
     @Bean
     public ChannelMapping channelMapping() {
