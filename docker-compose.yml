@@ -102,6 +102,8 @@ services:
       - kafka
       - cdc-service
     environment:
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_consumer_service
       SPRING_DATASOURCE_USERNAME: ftgo_consumer_service_user
       SPRING_DATASOURCE_PASSWORD: ftgo_consumer_service_password
@@ -120,16 +122,16 @@ services:
       - mysql
       - kafka
       - cdc-service
-      - zipkin
+      - otel-collector
     environment:
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_order_service
       SPRING_DATASOURCE_USERNAME: ftgo_order_service_user
       SPRING_DATASOURCE_PASSWORD: ftgo_order_service_password
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.jdbc.Driver
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
       EVENTUATE_DATABASE_SCHEMA: ftgo_order_service
   ftgo-kitchen-service:
       build: 
@@ -144,6 +146,8 @@ services:
         - zookeeper
         - cdc-service
       environment:
+        MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
+        MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
         SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_kitchen_service
         SPRING_DATASOURCE_USERNAME: ftgo_kitchen_service_user
         SPRING_DATASOURCE_PASSWORD: ftgo_kitchen_service_password
@@ -164,6 +168,8 @@ services:
         - zookeeper
         - cdc-service
       environment:
+        MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
+        MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
         SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_restaurant_service
         SPRING_DATASOURCE_USERNAME: ftgo_restaurant_service_user
         SPRING_DATASOURCE_PASSWORD: ftgo_restaurant_service_password
@@ -184,6 +190,8 @@ services:
           - zookeeper
           - cdc-service
         environment:
+          MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
+          MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
           SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_accounting_service
           SPRING_DATASOURCE_USERNAME: ftgo_accounting_service_user
           SPRING_DATASOURCE_PASSWORD: ftgo_accounting_service_password
@@ -202,16 +210,16 @@ services:
       - mysql
       - kafka
       - cdc-service
-      - zipkin
+      - otel-collector
     environment:
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_delivery_service
       SPRING_DATASOURCE_USERNAME: ftgo_delivery_service_user
       SPRING_DATASOURCE_PASSWORD: ftgo_delivery_service_password
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.jdbc.Driver
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
       EVENTUATE_DATABASE_SCHEMA: ftgo_delivery_service
   ftgo-order-history-service:
     build: 
@@ -227,6 +235,8 @@ services:
       - dynamodblocal
       - dynamodblocal-init
     environment:
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-id_key}
@@ -241,18 +251,25 @@ services:
     ports:
       - "8087:8080"
     environment:
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
+      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
       ORDER_DESTINATIONS_ORDERSERVICEURL: http://ftgo-order-service:8080
       ORDER_DESTINATIONS_ORDERHISTORYSERVICEURL: http://ftgo-order-history-service:8080
       CONSUMER_DESTINATIONS_CONSUMERSERVICEURL: http://ftgo-consumer-service:8080
-      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-      MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: http://zipkin:9411/api/v2/spans
 
-  zipkin:
-      image: openzipkin/zipkin:2.21
-      ports:
-       - "9411:9411"
-      environment:
-        JAVA_OPTS: -Xmx128m
+  otel-collector:
+    image: otel/opentelemetry-collector:$OTEL_COLLECTOR_VERSION
+    ports:
+      - "4318:4318"
+    volumes:
+      - ./docker/otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
+    depends_on:
+      - jaeger
+
+  jaeger:
+    image: jaegertracing/jaeger:$JAEGER_VERSION
+    ports:
+      - "16686:16686"
 
   dynamodblocal:
     build: ./docker/dynamodblocal

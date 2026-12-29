@@ -15,12 +15,14 @@ One thing changes per step. After each step `scripts/test-all.sh` must run the s
 
 ## Problems found in the application
 
-Not caused by the upgrade and not fixed yet.
+Not caused by the upgrade. Not fixed yet, unless it says so.
 
 1. **`delivery-service` stops listening after one bad message.** An order for an unknown restaurant
    throws an exception and the consumer terminates. The health endpoint still returns 200.
 2. **`delivery-service` calls itself `ftgo-order-service`** in logs and Zipkin (`spring.application.name`).
-3. **`consumer-service` has no Zipkin address** in `docker-compose.yml`, so its traces are lost.
+   Fixed in step 5.
+3. **`consumer-service` has no Zipkin address** in `docker-compose.yml`, so its traces are lost. Fixed in step 5:
+   all 8 services send traces.
 4. **No authentication.** Anyone can read the orders of any customer by sending a `consumerId`.
 5. **`kubernetes-deploy-all.sh` reads `cdc-services/`, but the folder is `cdc-service/`.**
    The CDC service is not deployed, so sagas would never move forward.
@@ -197,3 +199,30 @@ Same 72 tests as before: none missing, none new, none broken.
   the AWS SDK. JAXB, Springfox and Cucumber were already solved.
 - **Hibernate 6 changed nothing for us.** All JPA tests passed without a change in the entities.
 - **The Eventuate database scripts are the same** in both releases, so only the image versions changed.
+
+## Step 5: Zipkin to OpenTelemetry and Jaeger
+
+    services --OTLP/HTTP--> OpenTelemetry Collector --OTLP/gRPC--> Jaeger (http://localhost:16686)
+
+| Before | After | Version from |
+|---|---|---|
+| `micrometer-tracing-bridge-brave` | `micrometer-tracing-bridge-otel` | Spring Boot BOM |
+| `zipkin-reporter-brave` | `opentelemetry-exporter-otlp` | Spring Boot BOM |
+| nothing | `eventuate-tram-spring-micrometer-tracing-starter` | Eventuate BOM |
+| Zipkin 2.21 | Collector 0.167.0 and Jaeger 2.23.0 | `.env` |
+
+Libraries follow the BOMs, because they share one classpath. The two servers can be newer, because the services
+only talk OTLP to them.
+
+The Eventuate module puts the trace context into the message headers. So one trace now follows a saga over Kafka:
+revising an order shows 6 services in one trace.
+
+Known limits:
+
+- **Jaeger says "Incomplete" and shows the consumers next to the producers, not below them.** The trace id is
+  right, the parent is missing. In the source I read, `ObservationHelper.startConsumerObservation` starts one
+  extra span from the message headers and nobody ends it. A span that never ends is never exported, but the
+  consumer span has it as parent.
+- **The trace stops at `accounting-service`.** It is event sourced: the reply to the saga is first stored as an event
+  and sent later by another handler. The module covers Tram messages, not these events.
+- Jaeger 2.23 has no `/api/services` any more. Use `/api/v3/services`.

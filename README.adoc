@@ -13,8 +13,9 @@ The application and its design are his work. The modernization is mine.
 | 2 | Spring Boot 2.2 to 2.7 | `boot-2.7` | link:https://github.com/ffetih/ftgo-application/compare/maven-only..boot-2.7[compare]
 | 3 | Java 8 to 17 | `java-17` | link:https://github.com/ffetih/ftgo-application/compare/boot-2.7..java-17[compare]
 | 4 | Spring Boot 3.5, `javax` to `jakarta` | `boot-3.5` | link:https://github.com/ffetih/ftgo-application/compare/java-17..boot-3.5[compare]
-| 5 | Java 25 | next |
-| 6 | Spring Boot 4 | planned |
+| 5 | Zipkin to OpenTelemetry and Jaeger | `opentelemetry` | link:https://github.com/ffetih/ftgo-application/compare/boot-3.5..opentelemetry[compare]
+| 6 | Java 25 | next |
+| 7 | Spring Boot 4 | planned |
 |===
 
 *How I know that it still works:* one script runs the same 72 tests after every step and compares them by name with
