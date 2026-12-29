@@ -70,6 +70,18 @@ public class ApiGatewayIntegrationTest {
     }
 
     @Test
+    public void shouldForbidOrderOfAnotherConsumer() {
+
+        stubFor(get(urlEqualTo("/orders/1")).willReturn(aResponse().withStatus(403)));
+
+        HttpStatusCode status = webClient("/orders/1", ApiGatewayIntegrationTestConfiguration.VALID_TOKEN)
+                .get().exchangeToMono(r -> r.releaseBody().thenReturn(r.statusCode())).block();
+
+        assertEquals(HttpStatus.FORBIDDEN, status);
+
+    }
+
+    @Test
     public void shouldProxyCreateOrder() {
 
         String expectedResponse = "{}";

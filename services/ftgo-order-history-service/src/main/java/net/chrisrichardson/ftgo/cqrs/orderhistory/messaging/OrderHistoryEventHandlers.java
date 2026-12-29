@@ -3,6 +3,7 @@ package net.chrisrichardson.ftgo.cqrs.orderhistory.messaging;
 import io.eventuate.tram.events.subscriber.DomainEventEnvelope;
 import io.eventuate.tram.events.subscriber.DomainEventHandlers;
 import io.eventuate.tram.events.subscriber.DomainEventHandlersBuilder;
+import net.chrisrichardson.ftgo.consumerservice.domain.ConsumerCreated;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.DeliveryPickedUp;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.Location;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.OrderHistoryDao;
@@ -38,7 +39,15 @@ public class OrderHistoryEventHandlers {
             .onEvent(OrderCancelled.class, this::handleOrderCancelled)
             .onEvent(OrderRejected.class, this::handleOrderRejected)
 //            .onEvent(DeliveryPickedUp.class, this::handleDeliveryPickedUp)
+            .andForAggregateType("net.chrisrichardson.ftgo.consumerservice.domain.Consumer")
+            .onEvent(ConsumerCreated.class, this::handleConsumerCreated)
             .build();
+  }
+
+  public void handleConsumerCreated(DomainEventEnvelope<ConsumerCreated> dee) {
+    if (dee.getEvent().getUserId() != null) { // events from before the login have no user
+      orderHistoryDao.addConsumer(dee.getAggregateId(), dee.getEvent().getUserId());
+    }
   }
 
   private Optional<SourceEvent> makeSourceEvent(DomainEventEnvelope<?> dee) {

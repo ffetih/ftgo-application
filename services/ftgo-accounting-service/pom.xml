@@ -29,6 +29,18 @@
       <artifactId>common-security</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- only for the event ConsumerCreated -->
+    <dependency>
+      <groupId>net.chrisrichardson.ftgo</groupId>
+      <artifactId>ftgo-consumer-service-api</artifactId>
+      <version>${project.version}</version>
+      <exclusions>
+        <exclusion>
+          <groupId>io.eventuate.tram.sagas</groupId>
+          <artifactId>eventuate-tram-sagas-spring-participant</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
     <!-- switches tracing on, since Spring Boot 4 the libraries alone are not enough -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

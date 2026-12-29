@@ -8,6 +8,7 @@ import net.chrisrichardson.ftgo.common.CommonJsonMapperInitializer;
 import net.chrisrichardson.ftgo.common.PersonName;
 import net.chrisrichardson.ftgo.consumerservice.domain.Consumer;
 import net.chrisrichardson.ftgo.consumerservice.domain.ConsumerService;
+import net.chrisrichardson.ftgo.security.CurrentUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -33,8 +34,8 @@ public class ConsumerControllerTest {
   @BeforeEach
   public void setUp() {
     consumerService = mock(ConsumerService.class);
-    consumerController = new ConsumerController(consumerService);
-    consumer = new Consumer(new PersonName("x", "y"));
+    consumerController = new ConsumerController(consumerService, mock(CurrentUser.class));
+    consumer = new Consumer(new PersonName("x", "y"), "alice");
   }
 
   @Test

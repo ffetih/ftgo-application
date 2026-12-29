@@ -3,6 +3,7 @@ package net.chrisrichardson.ftgo.orderservice.messaging;
 import io.eventuate.tram.spring.events.subscriber.TramEventSubscriberConfiguration;
 import io.eventuate.tram.events.subscriber.DomainEventDispatcher;
 import io.eventuate.tram.events.subscriber.DomainEventDispatcherFactory;
+import net.chrisrichardson.ftgo.orderservice.domain.ConsumerRepository;
 import net.chrisrichardson.ftgo.orderservice.domain.OrderService;
 import net.chrisrichardson.ftgo.orderservice.domain.OrderServiceWithRepositoriesConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -14,8 +15,8 @@ import org.springframework.context.annotation.Import;
 public class OrderServiceMessagingConfiguration {
 
   @Bean
-  public OrderEventConsumer orderEventConsumer(OrderService orderService) {
-    return new OrderEventConsumer(orderService);
+  public OrderEventConsumer orderEventConsumer(OrderService orderService, ConsumerRepository consumerRepository) {
+    return new OrderEventConsumer(orderService, consumerRepository);
   }
 
   @Bean

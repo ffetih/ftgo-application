@@ -18,6 +18,7 @@ import io.restassured.response.Response;
 import net.chrisrichardson.ftgo.accountservice.api.AuthorizeCommand;
 import net.chrisrichardson.ftgo.common.CommonJsonMapperInitializer;
 import net.chrisrichardson.ftgo.consumerservice.api.ValidateOrderByConsumer;
+import net.chrisrichardson.ftgo.consumerservice.domain.ConsumerCreated;
 import net.chrisrichardson.ftgo.kitchenservice.api.CancelCreateTicket;
 import net.chrisrichardson.ftgo.kitchenservice.api.ConfirmCreateTicket;
 import net.chrisrichardson.ftgo.kitchenservice.api.CreateTicket;
@@ -25,6 +26,7 @@ import net.chrisrichardson.ftgo.kitchenservice.api.CreateTicketReply;
 import net.chrisrichardson.ftgo.orderservice.OrderDetailsMother;
 import net.chrisrichardson.ftgo.orderservice.RestaurantMother;
 import net.chrisrichardson.ftgo.orderservice.api.web.CreateOrderRequest;
+import net.chrisrichardson.ftgo.orderservice.domain.ConsumerRepository;
 import net.chrisrichardson.ftgo.orderservice.domain.Order;
 import net.chrisrichardson.ftgo.orderservice.domain.RestaurantRepository;
 import net.chrisrichardson.ftgo.testutil.FtgoTestUtil;
@@ -102,6 +104,9 @@ public class OrderServiceComponentTestStepDefinitions {
   @Autowired
   protected RestaurantRepository restaurantRepository;
 
+  @Autowired
+  protected ConsumerRepository consumerRepository;
+
 
   @Before
   public void setUp() {
@@ -113,6 +118,13 @@ public class OrderServiceComponentTestStepDefinitions {
     sagaParticipantStubManager.
             forChannel("consumerService")
             .when(ValidateOrderByConsumer.class).replyWith(cm -> withSuccess());
+
+    if (!consumerRepository.findById(consumerId).isPresent()) {
+      domainEventPublisher.publish("net.chrisrichardson.ftgo.consumerservice.domain.Consumer", consumerId,
+              Collections.singletonList(new ConsumerCreated(FtgoTestUtil.getUserId(token))));
+
+      eventually(() -> FtgoTestUtil.assertPresent(consumerRepository.findById(consumerId)));
+    }
   }
 
   public enum CreditCardType { valid, expired}

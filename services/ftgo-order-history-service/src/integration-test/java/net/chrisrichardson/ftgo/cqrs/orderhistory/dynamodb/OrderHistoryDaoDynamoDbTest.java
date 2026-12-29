@@ -66,6 +66,17 @@ public class OrderHistoryDaoDynamoDbTest {
   }
 
   @Test
+  public void shouldFindUserIdOfConsumer() {
+    dao.addConsumer(consumerId, "alice");
+
+    assertEquals(Optional.of("alice"), dao.findUserIdOfConsumer(consumerId));
+    assertEquals(Optional.empty(), dao.findUserIdOfConsumer("nobody"));
+    // a consumer is not an order
+    assertEquals(Optional.empty(), dao.findOrder("consumer:" + consumerId));
+    assertEquals(1, dao.findOrderHistory(consumerId, new OrderHistoryFilter()).getOrders().size());
+  }
+
+  @Test
   public void shouldFindOrder() {
     Optional<Order> order = dao.findOrder(orderId);
     assertOrderEquals(order1, order.get());

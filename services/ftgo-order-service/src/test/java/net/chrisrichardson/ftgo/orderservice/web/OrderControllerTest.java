@@ -2,8 +2,10 @@ package net.chrisrichardson.ftgo.orderservice.web;
 
 import net.chrisrichardson.ftgo.common.CommonJsonMapperInitializer;
 import net.chrisrichardson.ftgo.orderservice.OrderDetailsMother;
+import net.chrisrichardson.ftgo.orderservice.domain.ConsumerRepository;
 import net.chrisrichardson.ftgo.orderservice.domain.OrderRepository;
 import net.chrisrichardson.ftgo.orderservice.domain.OrderService;
+import net.chrisrichardson.ftgo.security.CurrentUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
@@ -25,11 +27,15 @@ public class OrderControllerTest {
   private OrderRepository orderRepository;
   private OrderController orderController;
 
+  private OrderController newOrderController() {
+    return new OrderController(orderService, orderRepository, mock(ConsumerRepository.class), mock(CurrentUser.class));
+  }
+
   @BeforeEach
   public void setUp() {
     orderService = mock(OrderService.class);
     orderRepository = mock(OrderRepository.class);
-    orderController = new OrderController(orderService, orderRepository);
+    orderController = newOrderController();
   }
 
 
@@ -55,7 +61,7 @@ public class OrderControllerTest {
     when(orderRepository.findById(1L)).thenReturn(Optional.empty());
 
     given().
-            standaloneSetup(configureControllers(new OrderController(orderService, orderRepository))).
+            standaloneSetup(configureControllers(newOrderController())).
     when().
             get("/orders/1").
     then().

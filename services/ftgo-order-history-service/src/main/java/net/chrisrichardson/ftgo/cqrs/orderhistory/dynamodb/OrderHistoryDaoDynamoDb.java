@@ -400,7 +400,27 @@ public class OrderHistoryDaoDynamoDb implements OrderHistoryDao {
     Item item = table.getItem(new GetItemSpec()
             .withPrimaryKey(makePrimaryKey(orderId))
             .withConsistentRead(true));
-    return Optional.ofNullable(item).map(this::toOrder);
+    return Optional.ofNullable(item)
+            .filter(i -> i.hasAttribute(ORDER_STATUS_FIELD)) // not a consumer
+            .map(this::toOrder);
+  }
+
+  // Consumers are in the same table. They have no creation date, so they are not in the index of the orders.
+  private static PrimaryKey makeConsumerKey(String consumerId) {
+    return makePrimaryKey("consumer:" + consumerId);
+  }
+
+  @Override
+  public void addConsumer(String consumerId, String userId) {
+    table.putItem(new Item().withPrimaryKey(makeConsumerKey(consumerId)).withString("userId", userId));
+  }
+
+  @Override
+  public Optional<String> findUserIdOfConsumer(String consumerId) {
+    Item item = table.getItem(new GetItemSpec()
+            .withPrimaryKey(makeConsumerKey(consumerId))
+            .withConsistentRead(true));
+    return Optional.ofNullable(item).map(i -> i.getString("userId"));
   }
 
 

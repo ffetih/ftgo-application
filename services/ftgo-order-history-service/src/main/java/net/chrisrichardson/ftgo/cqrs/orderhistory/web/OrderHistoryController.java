@@ -5,6 +5,7 @@ import net.chrisrichardson.ftgo.cqrs.orderhistory.OrderHistoryDao;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.OrderHistoryFilter;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.Order;
 import org.springframework.beans.factory.annotation.Autowired;
+import net.chrisrichardson.ftgo.security.CurrentUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,12 +22,20 @@ public class OrderHistoryController {
 
   private OrderHistoryDao orderHistoryDao;
 
-  public OrderHistoryController(OrderHistoryDao orderHistoryDao) {
+  private CurrentUser currentUser;
+
+  public OrderHistoryController(OrderHistoryDao orderHistoryDao, CurrentUser currentUser) {
     this.orderHistoryDao = orderHistoryDao;
+    this.currentUser = currentUser;
+  }
+
+  private void checkOwnerOfConsumer(String consumerId) {
+    currentUser.mustBe(orderHistoryDao.findUserIdOfConsumer(consumerId).orElse(null));
   }
 
   @RequestMapping(method = RequestMethod.GET)
   public ResponseEntity<GetOrdersResponse> getOrders(@RequestParam(name = "consumerId") String consumerId) {
+    checkOwnerOfConsumer(consumerId);
     OrderHistory orderHistory = orderHistoryDao.findOrderHistory(consumerId, new OrderHistoryFilter());
     return new ResponseEntity<>(new GetOrdersResponse(orderHistory.getOrders()
             .stream()
@@ -40,7 +49,10 @@ public class OrderHistoryController {
   @RequestMapping(path = "/{orderId}", method = RequestMethod.GET)
   public ResponseEntity<GetOrderResponse> getOrder(@PathVariable String orderId) {
     return orderHistoryDao.findOrder(orderId)
-            .map(order -> new ResponseEntity<>(makeGetOrderResponse(order), HttpStatus.OK))
+            .map(order -> {
+              checkOwnerOfConsumer(order.getConsumerId());
+              return new ResponseEntity<>(makeGetOrderResponse(order), HttpStatus.OK);
+            })
             .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
   }
 

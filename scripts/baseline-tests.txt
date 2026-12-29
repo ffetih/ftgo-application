@@ -1,6 +1,7 @@
 Place Order.Order authorized
 Place Order.Order rejected due to expired credit card
 net.chrisrichardson.ftgo.accountingservice.messaging.AccountingServiceCommandHandlerTest.shouldReply
+net.chrisrichardson.ftgo.apiagateway.ApiGatewayIntegrationTest.shouldForbidOrderOfAnotherConsumer
 net.chrisrichardson.ftgo.apiagateway.ApiGatewayIntegrationTest.shouldProxyCreateOrder
 net.chrisrichardson.ftgo.apiagateway.ApiGatewayIntegrationTest.shouldProxyGetOrderDetails
 net.chrisrichardson.ftgo.apiagateway.ApiGatewayIntegrationTest.shouldRejectRequestWithoutValidToken
@@ -23,6 +24,7 @@ net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.OrderHistoryDaoDynamoDbTest.
 net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.OrderHistoryDaoDynamoDbTest.shouldFindOrders
 net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.OrderHistoryDaoDynamoDbTest.shouldFindOrdersWithCancelledStatus
 net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.OrderHistoryDaoDynamoDbTest.shouldFindOrdersWithStatus
+net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.OrderHistoryDaoDynamoDbTest.shouldFindUserIdOfConsumer
 net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.OrderHistoryDaoDynamoDbTest.shouldHandleCancel
 net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.OrderHistoryDaoDynamoDbTest.shouldIgnoreDuplicateAdd
 net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.OrderHistoryDaoDynamoDbTest.shouldPaginateResults
@@ -40,6 +42,7 @@ net.chrisrichardson.ftgo.deliveryservice.domain.DeliveryServiceTest.shouldSchedu
 net.chrisrichardson.ftgo.deliveryservice.domain.RestaurantJpaTest.shouldSaveAndLoad
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldCreateReviseAndCancelOrder
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldDeliverOrder
+net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldNotLetBobSeeOrChangeTheOrderOfAlice
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldRejectRequestThatSkipsTheGateway
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldRejectRequestWithoutToken
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.testSwaggerUiUrls
@@ -65,6 +68,7 @@ net.chrisrichardson.ftgo.orderservice.domain.RestaurantJpaTest.shouldSaveAndLoad
 net.chrisrichardson.ftgo.orderservice.domain.RestaurantJpaTest.shouldSaveRestaurantTwice
 net.chrisrichardson.ftgo.orderservice.grpc.OrderServiceGrpIntegrationTest.shouldCreateOrder
 net.chrisrichardson.ftgo.orderservice.messaging.OrderEventConsumerTest.shouldCreateMenu
+net.chrisrichardson.ftgo.orderservice.messaging.OrderEventConsumerTest.shouldRememberTheUserOfAConsumer
 net.chrisrichardson.ftgo.orderservice.sagaparticipants.KitchenServiceProxyIntegrationTest.shouldSuccessfullyCreateTicket
 net.chrisrichardson.ftgo.orderservice.sagas.createorder.CreateOrderSagaTest.shouldCreateOrder
 net.chrisrichardson.ftgo.orderservice.sagas.createorder.CreateOrderSagaTest.shouldRejectDueToFailedAuthorizxation
@@ -74,3 +78,5 @@ net.chrisrichardson.ftgo.orderservice.web.OrderControllerTest.shouldFindOrder
 net.chrisrichardson.ftgo.restaurantservice.contract.deliveryservice.MessagingTest.validate_restaurantCreatedEvent
 net.chrisrichardson.ftgo.restaurantservice.domain.RestaurantDomainEventPublisherTest.verifyRestaurantEventChannel
 net.chrisrichardson.ftgo.restaurantservice.events.RestaurantCreatedSerializationTest.shouldSerialize
+net.chrisrichardson.ftgo.security.CurrentUserTest.shouldAcceptTheOwner
+net.chrisrichardson.ftgo.security.CurrentUserTest.shouldRejectEverybodyElse

@@ -11,6 +11,10 @@
 
   <dependencies>
     <dependency>
+      <groupId>io.eventuate.tram.core</groupId>
+      <artifactId>eventuate-tram-spring-events</artifactId>
+    </dependency>
+    <dependency>
       <groupId>io.eventuate.tram.sagas</groupId>
       <artifactId>eventuate-tram-sagas-spring-participant</artifactId>
     </dependency>

@@ -3,6 +3,7 @@ package net.chrisrichardson.ftgo.cqrs.orderhistory.web;
 import net.chrisrichardson.ftgo.common.CommonJsonMapperInitializer;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.OrderHistoryDao;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.Order;
+import net.chrisrichardson.ftgo.security.CurrentUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
@@ -25,7 +26,7 @@ public class OrderHistoryControllerTest {
   @BeforeEach
   public void setUp() {
     orderHistoryDao = mock(OrderHistoryDao.class);
-    orderHistoryController = new OrderHistoryController(orderHistoryDao);
+    orderHistoryController = new OrderHistoryController(orderHistoryDao, mock(CurrentUser.class));
   }
 
   @Test

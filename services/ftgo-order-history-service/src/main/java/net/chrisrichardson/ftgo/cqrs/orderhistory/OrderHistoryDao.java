@@ -27,4 +27,8 @@ public interface OrderHistoryDao {
 
   Optional<Order> findOrder(String orderId);
 
+  void addConsumer(String consumerId, String userId);
+
+  Optional<String> findUserIdOfConsumer(String consumerId);
+
 }

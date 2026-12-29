@@ -21,6 +21,11 @@ import org.springframework.security.web.SecurityFilterChain;
 public class CommonSecurityAutoConfiguration {
 
   @Bean
+  public CurrentUser currentUser() {
+    return new CurrentUser();
+  }
+
+  @Bean
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     return http
             .csrf(AbstractHttpConfigurer::disable)

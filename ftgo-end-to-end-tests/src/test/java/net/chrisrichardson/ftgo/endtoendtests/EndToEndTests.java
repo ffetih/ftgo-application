@@ -146,11 +146,47 @@ public class EndToEndTests {
     }
   }
 
+  @Test
+  public void shouldNotLetBobSeeOrChangeTheOrderOfAlice() throws Exception {
+    createOrder(); // as alice
+
+    String id = Integer.toString(orderId);
+    HttpRequest.Builder[] requests = {
+            get(orderHistoryBaseUrl() + "?consumerId=" + consumerId),
+            get(orderBaseUrl(id)),
+            post(orderBaseUrl(id, "cancel"), "{}"),
+            post(orderBaseUrl(id, "revise"), JSonMapper.toJson(new ReviseOrderRequest(
+                    Collections.singletonList(new RevisedOrderLineItem(1, CHICKED_VINDALOO_MENU_ITEM_ID))))),
+            post(orderBaseUrl(), JSonMapper.toJson(newCreateOrderRequest(consumerId, restaurantId))),
+            // without the gateway
+            get(baseUrl(orderPort, "orders", id)),
+            get(baseUrl(8086, "orders", id)),
+            get(consumerBaseUrl(Integer.toString(consumerId)))};
+
+    String bob = FtgoTestUtil.getToken("bob");
+    for (HttpRequest.Builder request : requests) {
+      assertEquals(403, getStatus(request.header("Authorization", "Bearer " + bob)), request.build().toString());
+    }
+
+    verifyOrderAuthorized(orderId); // nothing has changed
+  }
+
+  private HttpRequest.Builder get(String url) {
+    return HttpRequest.newBuilder(URI.create(url));
+  }
+
+  private HttpRequest.Builder post(String url, String json) {
+    return get(url).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(json));
+  }
+
   private int getStatusWithoutToken(String url) throws Exception {
-    // not REST Assured, because that would send the token
+    return getStatus(get(url));
+  }
+
+  // not REST Assured, because that always sends the token of alice
+  private int getStatus(HttpRequest.Builder request) throws Exception {
     try (HttpClient client = HttpClient.newHttpClient()) {
-      HttpRequest request = HttpRequest.newBuilder(URI.create(url)).build();
-      return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+      return client.send(request.build(), HttpResponse.BodyHandlers.discarding()).statusCode();
     }
   }
 
@@ -240,7 +276,8 @@ public class EndToEndTests {
 
     verifyRestaurantCreatedInOrderService(restaurantId);
 
-    orderId = createOrder(consumerId, restaurantId);
+    // 403 until the order service has received the event about the new consumer
+    Eventually.eventually("createOrder", () -> orderId = createOrder(consumerId, restaurantId));
 
     verifyOrderAuthorized(orderId);
 
@@ -349,13 +386,17 @@ public class EndToEndTests {
                     statusCode(200));
   }
 
+  private CreateOrderRequest newCreateOrderRequest(int consumerId, int restaurantId) {
+    return new CreateOrderRequest(consumerId, restaurantId,
+            new Address("9 Amazing View", null, "Oakland", "CA", "94612"),
+            LocalDateTime.now(),
+            Collections.singletonList(new CreateOrderRequest.LineItem(CHICKED_VINDALOO_MENU_ITEM_ID, 5)));
+  }
+
   private int createOrder(int consumerId, int restaurantId) {
     Integer orderId =
             given().
-                    body(new CreateOrderRequest(consumerId, restaurantId,
-                            new Address("9 Amazing View", null, "Oakland", "CA", "94612"),
-                            LocalDateTime.now(),
-                            Collections.singletonList(new CreateOrderRequest.LineItem(CHICKED_VINDALOO_MENU_ITEM_ID, 5)))).
+                    body(newCreateOrderRequest(consumerId, restaurantId)).
                     contentType("application/json").
                     when().
                     post(orderBaseUrl()).

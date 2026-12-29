@@ -23,8 +23,8 @@ public class ConsumerService {
   }
 
   @Transactional
-  public ResultWithEvents<Consumer> create(PersonName name) {
-    ResultWithEvents<Consumer> rwe = Consumer.create(name);
+  public ResultWithEvents<Consumer> create(PersonName name, String userId) {
+    ResultWithEvents<Consumer> rwe = Consumer.create(name, userId);
     consumerRepository.save(rwe.result);
     domainEventPublisher.publish(Consumer.class, rwe.result.getId(), rwe.events);
     return rwe;

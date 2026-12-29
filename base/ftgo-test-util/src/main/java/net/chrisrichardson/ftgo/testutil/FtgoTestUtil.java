@@ -5,6 +5,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -19,6 +21,14 @@ public class FtgoTestUtil {
 
   public static String getDockerHostIp() {
     return Optional.ofNullable(System.getenv("DOCKER_HOST_IP")).orElse("localhost");
+  }
+
+  /** "sub" in the token, the id of the user */
+  public static String getUserId(String token) {
+    String claims = new String(Base64.getUrlDecoder().decode(token.split("\\.")[1]), StandardCharsets.UTF_8);
+    Matcher matcher = Pattern.compile("\"sub\":\"([^\"]+)\"").matcher(claims);
+    assertTrue(matcher.find(), "no sub in the token");
+    return matcher.group(1);
   }
 
   /** Gets an access token for a user of the test realm. The password is the user name. */

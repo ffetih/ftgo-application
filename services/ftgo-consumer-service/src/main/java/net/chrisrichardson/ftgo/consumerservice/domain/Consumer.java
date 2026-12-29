@@ -24,11 +24,15 @@ public class Consumer {
   @Embedded
   private PersonName name;
 
+  // "sub" in the token of the user who created this consumer
+  private String userId;
+
   private Consumer() {
   }
 
-  public Consumer(PersonName name) {
+  public Consumer(PersonName name, String userId) {
     this.name = name;
+    this.userId = userId;
   }
 
 
@@ -44,7 +48,11 @@ public class Consumer {
     return name;
   }
 
-  public static ResultWithEvents<Consumer> create(PersonName name) {
-    return new ResultWithEvents<>(new Consumer(name), new ConsumerCreated());
+  public String getUserId() {
+    return userId;
+  }
+
+  public static ResultWithEvents<Consumer> create(PersonName name, String userId) {
+    return new ResultWithEvents<>(new Consumer(name, userId), new ConsumerCreated(userId));
   }
 }
