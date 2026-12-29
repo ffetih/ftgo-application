@@ -1,0 +1,29 @@
+# The services accept the tokens of https://github.com/ffetih/identity-provider instead of the test realm:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.identity-provider.yml scripts/up.sh
+# The tests need the test realm, so they do not work in this mode.
+
+x-identity-provider: &identity-provider
+  environment:
+    SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://id.localtest.me:8080/realms/ftgo
+    SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://id.localtest.me:8080/realms/ftgo/protocol/openid-connect/certs
+  extra_hosts:
+    # the public DNS says 127.0.0.1, in a container that is the container itself
+    - "id.localtest.me:host-gateway"
+
+services:
+  ftgo-consumer-service:
+    <<: *identity-provider
+  ftgo-order-service:
+    <<: *identity-provider
+  ftgo-kitchen-service:
+    <<: *identity-provider
+  ftgo-restaurant-service:
+    <<: *identity-provider
+  ftgo-accounting-service:
+    <<: *identity-provider
+  ftgo-delivery-service:
+    <<: *identity-provider
+  ftgo-order-history-service:
+    <<: *identity-provider
+  ftgo-api-gateway:
+    <<: *identity-provider
