@@ -76,13 +76,41 @@ The result did not compile, and some changes were wrong for this project:
 
 It is a good first draft. Read the diff like the pull request of a colleague you do not know yet.
 
+== The Unsafe warning is gone
+
+After xref:java-25.adoc[step 6] the services printed this kind of warning at startup:
+
+----
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+----
+
+`sun.misc.Unsafe` is an internal class of the JDK. Libraries used it to be faster, and the JDK is removing it.
+The caller was not our code but `opentelemetry-sdk-trace` 1.49, which came from the Spring Boot 3.5 BOM.
+
+There were three ways to handle it:
+
+[cols="2,3",options="header"]
+|===
+| Way | Why or why not
+| Hide it with `--sun-misc-unsafe-memory-access=allow` | the problem stays, only the message is gone
+| Set a newer OpenTelemetry version by hand | then this version no longer follows the Spring Boot BOM
+| Write it down and look again after the next upgrade | *this one*, because everything still worked
+|===
+
+OpenTelemetry stopped using `Unsafe` on Java 23 and later in version 1.55. Spring Boot 4.1 brings 1.62, so the
+upgrade solved it without a change in this project.
+
+An empty search result can also mean that there were no logs. So check both:
+
+----
+docker compose logs | grep -c 'sun.misc.Unsafe'       # must be 0
+docker compose logs | grep -c 'Started .* seconds'    # must be 8 or more
+----
+
 == What to watch
 
 Spring Cloud Contract moved to a new project, https://stubborn.sh[Stubborn]. Version 5.0.3 works here with
 Spring Boot 4.1, but there will be no new one. Moving to Stubborn is a step of its own.
-
-The `sun.misc.Unsafe` warning from xref:java-25.adoc[step 6] is gone. The newer libraries from the Spring Boot BOM
-do not cause it any more.
 
 == Result
 

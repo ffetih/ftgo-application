@@ -48,6 +48,8 @@ The JVM prints a warning at startup: `opentelemetry-sdk-trace` 1.49 uses `sun.mi
 will remove. It works today, and the library comes from the Spring Boot BOM, so look again after the next upgrade.
 The JVM warns only once, for the first library that does this. There may be more.
 
+Update: the warning is gone since xref:boot-4.1.adoc[step 7].
+
 == Result
 
 Same 72 tests as before: none missing, none new, none broken. All 8 services are healthy.
