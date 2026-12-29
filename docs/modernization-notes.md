@@ -193,7 +193,7 @@ merged later.
 
 Same 72 tests as before: none missing, none new, none broken.
 
-- **Going to 2.7 and Java 17 first paid off.** At 2.7 five services did not start. At 3.5 only one did not, because of
+- **Going to 2.7 and Java 17 first paid off.** At 2.7 four services did not start. At 3.5 only one did not, because of
   the AWS SDK. JAXB, Springfox and Cucumber were already solved.
 - **Hibernate 6 changed nothing for us.** All JPA tests passed without a change in the entities.
 - **The Eventuate database scripts are the same** in both releases, so only the image versions changed.

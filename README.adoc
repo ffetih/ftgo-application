@@ -1,4 +1,35 @@
-= FTGO example application
+= FTGO, modernized step by step
+
+This fork takes the example application of the book https://microservices.io/book[Microservices Patterns]
+by Chris Richardson from Java 8 and Spring Boot 2.2 to current versions, without changing what it does.
+The application and its design are his work. The modernization is mine.
+
+[cols="1,2,1,1"]
+|===
+| Step | Change | Tag | Changes
+
+| 0 | Java 8, Spring Boot 2.2, Gradle | `baseline-green` |
+| 1 | Gradle to Maven | `maven-only` | link:https://github.com/ffetih/ftgo-application/compare/baseline-green..maven-only[compare]
+| 2 | Spring Boot 2.2 to 2.7 | `boot-2.7` | link:https://github.com/ffetih/ftgo-application/compare/maven-only..boot-2.7[compare]
+| 3 | Java 8 to 17 | `java-17` | link:https://github.com/ffetih/ftgo-application/compare/boot-2.7..java-17[compare]
+| 4 | Spring Boot 3.5, `javax` to `jakarta` | `boot-3.5` | link:https://github.com/ffetih/ftgo-application/compare/java-17..boot-3.5[compare]
+| 5 | Java 25 | next |
+| 6 | Spring Boot 4 | planned |
+|===
+
+*How I know that it still works:* one script runs the same 72 tests after every step and compares them by name with
+the baseline: unit, integration, contract, component and end-to-end tests, with real MySQL, Kafka and DynamoDB.
+A step is done only when no test is missing or broken and all 8 services are healthy.
+
+----
+scripts/test-all.sh
+----
+
+*What broke and why:* link:./docs/modernization-notes.md[modernization notes].
+
+The rest of this page is the original README, updated for the new build.
+
+== The original application
 
 This is the example code for my book https://microservices.io/book[Microservice patterns].
 
@@ -109,7 +140,7 @@ All the services' business logic is implemented using Domain-Driven design aggre
 
 === Pre-requisites
 
-* Java 8
+* Java 17
 * Maven 3.6.3+
 * Docker and Docker Compose
 * Internet access so that Maven and Docker can download dependencies and container images
