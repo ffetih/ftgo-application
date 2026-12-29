@@ -20,6 +20,7 @@ The application and its design are his work. The modernization is mine.
 | 8 | xref:kafka-kraft.adoc[Kafka without ZooKeeper] | `kafka-kraft` | link:{repo}/compare/boot-4.1..kafka-kraft[compare]
 | 9 | xref:keycloak.adoc[Spring Security and Keycloak] | `keycloak` | link:{repo}/compare/kafka-kraft..keycloak[compare]
 | 10 | xref:roles.adoc[Roles] | `roles` | link:{repo}/compare/keycloak..roles[compare]
+| 11 | xref:identity-provider.adoc[A real identity provider] | `identity-provider` | link:{repo}/compare/roles..identity-provider[compare]
 |===
 
 == What comes next

@@ -10,6 +10,7 @@
 ** xref:kafka-kraft.adoc[8. Kafka without ZooKeeper]
 ** xref:keycloak.adoc[9. Spring Security and Keycloak]
 ** xref:roles.adoc[10. Roles]
+** xref:identity-provider.adoc[11. A real identity provider]
 * xref:eventuate.adoc[Eventuate versions]
 * xref:problems.adoc[Problems found]
 * xref:running.adoc[Running and testing]

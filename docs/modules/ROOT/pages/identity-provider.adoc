@@ -1,0 +1,62 @@
+= Step 11: A real identity provider
+
+Tag: `identity-provider`. link:{repo}/compare/roles..identity-provider[Compare the code]
+
+The small Keycloak from step 9 is good for tests: known passwords, no login page. Now FTGO can also use
+https://github.com/ffetih/identity-provider[identity-provider], my own project: one central login for many customers.
+FTGO is one more customer (a _tenant_) there.
+
+*No Java code changed.* The services accept another issuer, and that is configuration.
+
+== Two ways to run
+
+[cols="1,2,2",options="header"]
+|===
+| | Tests | Real login
+| Who gives the token | the test realm, `localhost:8190` | `identity-provider`, on Kubernetes
+| How | user name and password, by a script | login page in the browser, with PKCE
+| Start with | `scripts/up.sh` | the same script with one more Compose file
+|===
+
+The tests stay with the test realm on purpose. `identity-provider` does not give a token for a user name and a password
+to any client, which is a good rule. And the tests should not need a Kubernetes cluster.
+
+== How it works
+
+....
+operator  -- creates --> tenant "ftgo" --> a secret for the Tenant API
+setup.sh  -- Tenant API --> client "ftgo-login", roles "restaurant" and "courier", 4 users
+login.py  -- browser, login page --> access token
+curl      -- token --> FTGO: is the issuer right? is it yours? do you have the role?
+....
+
+`setup.sh` uses only the Tenant API. It has no Keycloak admin password and cannot see the other tenants.
+
+== The proof
+
+[cols="3,1",options="header"]
+|===
+| Rita creates a restaurant | Answer
+| with a token from `identity-provider` | 200
+| with a token from the test realm | *401*
+|===
+
+The second line is the important one. It is the same name and the same role, and the token is still valid.
+But the services do not trust that issuer any more.
+
+== Why it was only configuration
+
+Three decisions from the steps before:
+
+* The services read only standard fields of the token (`iss`, `sub`) and the place where Keycloak puts the roles.
+* The rules are in FTGO (`restaurant` may accept a ticket). The identity provider only says who has the role.
+* The address of the issuer is a property, not a constant.
+
+One detail is new. The public name `id.localtest.me` always means "this computer", and in a container that is the container.
+`extra_hosts` in the Compose file points it to the host.
+
+== Known limits
+
+* *Every client of the tenant is accepted.* The services check the issuer, but not which application asked for the token (`azp`).
+With one client this is fine. With a second one they should check it.
+* *The access token lives 5 minutes*, and `login.py` does not refresh it.

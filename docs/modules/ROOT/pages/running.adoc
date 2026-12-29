@@ -29,3 +29,13 @@ Every request needs a token. The test realm has four users: the customers `alice
 ----
 curl -H "Authorization: Bearer $(scripts/token.sh alice)" http://localhost:8087/orders/1
 ----
+
+== With a real login
+
+This needs https://github.com/ffetih/identity-provider[identity-provider] with a tenant `ftgo`, see xref:identity-provider.adoc[step 11].
+
+----
+TENANT_SECRET=... scripts/identity-provider/setup.sh     # once
+COMPOSE_FILE=docker-compose.yml:docker-compose.identity-provider.yml scripts/up.sh
+TOKEN=$(scripts/identity-provider/login.py)              # prints the address of the login page
+----
