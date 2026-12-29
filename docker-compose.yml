@@ -283,6 +283,7 @@ services:
       CONSUMER_DESTINATIONS_CONSUMERSERVICEURL: http://ftgo-consumer-service:8080
       RESTAURANT_DESTINATIONS_RESTAURANTSERVICEURL: http://ftgo-restaurant-service:8080
       RESTAURANT_DESTINATIONS_KITCHENSERVICEURL: http://ftgo-kitchen-service:8080
+      COURIER_DESTINATIONS_DELIVERYSERVICEURL: http://ftgo-delivery-service:8080
       # must be equal to "iss" in the token
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
       # localhost is the container itself in here, so the keys come from another address

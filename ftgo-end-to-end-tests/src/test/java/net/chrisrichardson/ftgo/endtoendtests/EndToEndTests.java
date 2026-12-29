@@ -34,6 +34,7 @@ import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,7 +58,6 @@ public class EndToEndTests {
   private int restaurantId;
   private int orderId;
   private final Money priceOfChickenVindaloo = new Money("12.34");
-  private long courierId;
 
   private String baseUrl(int port, String path, String... pathElements) {
     assertNotNull(host, "host");
@@ -179,7 +179,7 @@ public class EndToEndTests {
   public void shouldAskForTheRightRole() {
     String acceptTicket = kitchenServiceBaseUrl("tickets", "1", "accept");
     String createRestaurant = restaurantBaseUrl();
-    String availability = deliveryServiceBaseUrl("couriers", "1", "availability");
+    String availability = deliveryServiceBaseUrl("couriers", "me", "availability");
     String delivery = deliveryServiceBaseUrl("deliveries", "1");
 
     for (String user : new String[]{"alice", "carl"}) { // not a restaurant
@@ -294,6 +294,23 @@ public class EndToEndTests {
 
     assertOrderAssignedToCourier();
 
+  }
+
+  @Test
+  public void shouldDeliverWhenACourierComesLater() throws InterruptedException {
+    noteCourierAvailable(false); // carl is the only one
+
+    createOrder();
+    acceptTicket();
+    TimeUnit.SECONDS.sleep(5); // the delivery service gets the event and finds nobody
+
+    noteCourierAvailable();
+
+    Eventually.eventually("delivery of carl", () -> {
+      JsonPath me = JsonPath.from(send("carl", get(baseUrl(apiGatewayPort, "couriers", "me"))).body());
+      assertTrue(me.getBoolean("available"));
+      assertEquals("SCHEDULED", me.getString("deliveries.find { it.id == " + orderId + " }.state"));
+    });
   }
 
   @Test
@@ -513,13 +530,15 @@ public class EndToEndTests {
   }
 
   private void noteCourierAvailable() {
-    courierId = System.currentTimeMillis();
-    assertEquals(200, send("carl", post(deliveryServiceBaseUrl("couriers", Long.toString(courierId), "availability"),
-            JSonMapper.toJson(new CourierAvailability(true)))).statusCode());
+    noteCourierAvailable(true);
+  }
+
+  private void noteCourierAvailable(boolean available) {
+    assertEquals(200, send("carl", post(baseUrl(apiGatewayPort, "couriers", "me", "availability"),
+            JSonMapper.toJson(new CourierAvailability(available)))).statusCode());
   }
 
   private void acceptTicket() {
-    courierId = System.currentTimeMillis();
     assertEquals(200, send("rita", post(kitchenServiceBaseUrl("tickets", Long.toString(orderId), "accept"),
             newTicketAcceptance())).statusCode());
   }

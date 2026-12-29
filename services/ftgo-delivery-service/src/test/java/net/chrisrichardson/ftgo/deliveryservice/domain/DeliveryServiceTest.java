@@ -45,8 +45,8 @@ public class DeliveryServiceTest {
 
   @Test
   public void shouldCreateCourier() {
-    when(courierRepository.findOrCreateCourier(COURIER_ID)).thenReturn(courier);
-    deliveryService.noteAvailable(COURIER_ID);
+    when(courierRepository.findOrCreateCourierOf("carl")).thenReturn(courier);
+    deliveryService.updateAvailability("carl", true);
     assertTrue(courier.isAvailable());
   }
 
@@ -91,6 +91,28 @@ public class DeliveryServiceTest {
     assertEquals(DeliveryServiceTestData.PICKUP_ADDRESS, actions.get(0).getAddress());
     assertEquals(DeliveryActionType.DROPOFF, actions.get(1).getType());
     assertEquals(DeliveryServiceTestData.DELIVERY_ADDRESS, actions.get(1).getAddress());
+  }
+
+  @Test
+  public void shouldWaitUntilACourierIsAvailable() {
+    Delivery delivery = Delivery.create(ORDER_ID, RESTAURANT_ID, DeliveryServiceTestData.PICKUP_ADDRESS, DeliveryServiceTestData.DELIVERY_ADDRESS);
+    when(deliveryRepository.findById(ORDER_ID)).thenReturn(Optional.of(delivery));
+    when(courierRepository.findAllAvailable()).thenReturn(Collections.emptyList());
+
+    deliveryService.scheduleDelivery(ORDER_ID, READY_BY);
+
+    assertEquals(DeliveryState.PENDING, delivery.getState());
+    assertNull(delivery.getAssignedCourier());
+
+    when(deliveryRepository.findByStateAndReadyByIsNotNullOrderByReadyBy(DeliveryState.PENDING))
+            .thenReturn(Collections.singletonList(delivery));
+    when(courierRepository.findOrCreateCourierOf("carl")).thenReturn(courier);
+
+    deliveryService.updateAvailability("carl", true);
+
+    assertEquals(DeliveryState.SCHEDULED, delivery.getState());
+    assertEquals(COURIER_ID, delivery.getAssignedCourier());
+    assertEquals(2, courier.getPlan().getActions().size());
   }
 
 }

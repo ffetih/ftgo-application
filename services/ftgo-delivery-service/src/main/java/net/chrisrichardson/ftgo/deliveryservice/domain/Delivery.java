@@ -68,6 +68,14 @@ public class Delivery {
 
   }
 
+  public void waitForCourier(LocalDateTime readyBy) {
+    this.readyBy = readyBy;
+  }
+
+  public LocalDateTime getReadyBy() {
+    return readyBy;
+  }
+
   public void cancel() {
     this.state = DeliveryState.CANCELLED;
     this.assignedCourier = null;

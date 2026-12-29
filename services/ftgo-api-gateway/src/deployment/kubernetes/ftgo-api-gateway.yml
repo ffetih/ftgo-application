@@ -53,6 +53,8 @@ spec:
             value: http://ftgo-restaurant-service:8080
           - name: RESTAURANT_DESTINATIONS_KITCHENSERVICEURL
             value: http://ftgo-kitchen-service:8080
+          - name: COURIER_DESTINATIONS_DELIVERYSERVICEURL
+            value: http://ftgo-delivery-service:8080
         livenessProbe:
           httpGet:
             path: /actuator/health

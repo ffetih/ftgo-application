@@ -3,8 +3,8 @@ package net.chrisrichardson.ftgo.deliveryservice.domain;
 import net.chrisrichardson.ftgo.common.Address;
 import net.chrisrichardson.ftgo.deliveryservice.api.web.ActionInfo;
 import net.chrisrichardson.ftgo.deliveryservice.api.web.DeliveryInfo;
+import net.chrisrichardson.ftgo.deliveryservice.api.web.DeliveryState;
 import net.chrisrichardson.ftgo.deliveryservice.api.web.DeliveryStatus;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -39,10 +39,18 @@ public class DeliveryService {
   public void scheduleDelivery(long orderId, LocalDateTime readyBy) {
     Delivery delivery = deliveryRepository.findById(orderId).get();
 
+    List<Courier> couriers = courierRepository.findAllAvailable();
+    if (couriers.isEmpty()) {
+      delivery.waitForCourier(readyBy); // see updateAvailability
+      return;
+    }
+
     // Stupid implementation
 
-    List<Courier> couriers = courierRepository.findAllAvailable();
-    Courier courier = couriers.get(random.nextInt(couriers.size()));
+    assign(delivery, couriers.get(random.nextInt(couriers.size())), readyBy);
+  }
+
+  private void assign(Delivery delivery, Courier courier, LocalDateTime readyBy) {
     courier.addAction(Action.makePickup(delivery.getId(), delivery.getPickupAddress(), readyBy));
     courier.addAction(Action.makeDropoff(delivery.getId(), delivery.getDeliveryAddress(), readyBy.plusMinutes(30)));
 
@@ -67,29 +75,26 @@ public class DeliveryService {
   // noteDelivered
   // noteLocation
 
-  void noteAvailable(long courierId) {
-    courierRepository.findOrCreateCourier(courierId).noteAvailable();
-  }
-
-  void noteUnavailable(long courierId) {
-    courierRepository.findOrCreateCourier(courierId).noteUnavailable();
-  }
-
-  private Courier findOrCreateCourier(long courierId) {
-    Courier courier = Courier.create(courierId);
-    try {
-      return courierRepository.save(courier);
-    } catch (DuplicateKeyException e) {
-      return courierRepository.findById(courierId).get();
-    }
-  }
-
   @Transactional
-  public void updateAvailability(long courierId, boolean available) {
-    if (available)
-      noteAvailable(courierId);
-    else
-      noteUnavailable(courierId);
+  public void updateAvailability(String userId, boolean available) {
+    Courier courier = courierRepository.findOrCreateCourierOf(userId);
+    if (!available) {
+      courier.noteUnavailable();
+      return;
+    }
+    courier.noteAvailable();
+    deliveryRepository.findByStateAndReadyByIsNotNullOrderByReadyBy(DeliveryState.PENDING)
+            .forEach(delivery -> assign(delivery, courier, delivery.getReadyBy()));
+  }
+
+  @Transactional(readOnly = true)
+  public Optional<Courier> findCourierOf(String userId) {
+    return courierRepository.findByUserId(userId);
+  }
+
+  @Transactional(readOnly = true)
+  public List<Delivery> findDeliveriesOf(Courier courier) {
+    return deliveryRepository.findByAssignedCourierOrderByIdDesc(courier.getId());
   }
 
 

@@ -15,6 +15,10 @@ public class Courier {
 
   private Boolean available;
 
+  // "sub" in the token of the courier
+  @Column(unique = true)
+  private String userId;
+
   private Courier() {
   }
 
@@ -25,6 +29,12 @@ public class Courier {
 
   public static Courier create(long courierId) {
     return new Courier(courierId);
+  }
+
+  public static Courier create(long courierId, String userId) {
+    Courier courier = new Courier(courierId);
+    courier.userId = userId;
+    return courier;
   }
 
   public void noteAvailable() {
