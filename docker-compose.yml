@@ -104,7 +104,7 @@ services:
       - cdc-service
     environment:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_consumer_service
       SPRING_DATASOURCE_USERNAME: ftgo_consumer_service_user
       SPRING_DATASOURCE_PASSWORD: ftgo_consumer_service_password
@@ -128,7 +128,7 @@ services:
       - otel-collector
     environment:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_order_service
       SPRING_DATASOURCE_USERNAME: ftgo_order_service_user
       SPRING_DATASOURCE_PASSWORD: ftgo_order_service_password
@@ -152,7 +152,7 @@ services:
         - cdc-service
       environment:
         MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-        MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+        MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
         SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_kitchen_service
         SPRING_DATASOURCE_USERNAME: ftgo_kitchen_service_user
         SPRING_DATASOURCE_PASSWORD: ftgo_kitchen_service_password
@@ -176,7 +176,7 @@ services:
         - cdc-service
       environment:
         MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-        MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+        MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
         SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_restaurant_service
         SPRING_DATASOURCE_USERNAME: ftgo_restaurant_service_user
         SPRING_DATASOURCE_PASSWORD: ftgo_restaurant_service_password
@@ -200,7 +200,7 @@ services:
           - cdc-service
         environment:
           MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-          MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+          MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
           SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_accounting_service
           SPRING_DATASOURCE_USERNAME: ftgo_accounting_service_user
           SPRING_DATASOURCE_PASSWORD: ftgo_accounting_service_password
@@ -224,7 +224,7 @@ services:
       - otel-collector
     environment:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_delivery_service
       SPRING_DATASOURCE_USERNAME: ftgo_delivery_service_user
       SPRING_DATASOURCE_PASSWORD: ftgo_delivery_service_password
@@ -249,7 +249,7 @@ services:
       - dynamodblocal-init
     environment:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-idkey}
@@ -267,7 +267,7 @@ services:
       - "8087:8080"
     environment:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
-      MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
       ORDER_DESTINATIONS_ORDERSERVICEURL: http://ftgo-order-service:8080
       ORDER_DESTINATIONS_ORDERHISTORYSERVICEURL: http://ftgo-order-history-service:8080
       CONSUMER_DESTINATIONS_CONSUMERSERVICEURL: http://ftgo-consumer-service:8080
