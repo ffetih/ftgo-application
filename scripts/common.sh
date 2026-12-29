@@ -13,10 +13,13 @@ wait_for_mysql() {
 }
 
 # prints the last HTTP status of the health endpoint
-wait_for_health() {
+wait_for_health() { wait_for_url localhost:$1/actuator/health; }
+
+# prints the last HTTP status of the address
+wait_for_url() {
   local code
   for i in $(seq 60); do
-    code=$(curl -s -o /dev/null -w '%{http_code}' localhost:$1/actuator/health)
+    code=$(curl -s -o /dev/null -w '%{http_code}' "$1")
     [ "$code" = 200 ] && break
     sleep 5
   done

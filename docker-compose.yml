@@ -282,6 +282,28 @@ services:
     ports:
       - "16686:16686"
 
+  # for development and tests only: no HTTPS, known passwords, the data goes away with the container
+  keycloak:
+    image: quay.io/keycloak/keycloak:$KEYCLOAK_VERSION
+    command: start-dev --import-realm
+    ports:
+      - "127.0.0.1:8190:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # the issuer in every token, no matter which address was used to get it
+      KC_HOSTNAME: http://localhost:8190
+      # lets the services fetch the keys from keycloak:8080, inside the Docker network
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./docker/keycloak/ftgo-realm.json:/opt/keycloak/data/import/ftgo-realm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
   dynamodblocal:
     build: ./docker/dynamodblocal
     ports:

@@ -9,7 +9,7 @@ touch services/*/target/*.jar
 dc build > logs/compose-build.log 2>&1 || { echo "image build failed, see logs/compose-build.log"; exit 1; }
 dc up -d mysql kafka >/dev/null 2>&1
 wait_for_mysql || exit 1
-dc up -d >/dev/null 2>&1
+dc up -d > logs/compose-up.log 2>&1 || { echo "containers did not start:"; tail -3 logs/compose-up.log; exit 1; }
 
 failed=0
 for x in consumer-service:8081 order-service:8082 kitchen-service:8083 restaurant-service:8084 \
@@ -21,4 +21,6 @@ for x in consumer-service:8081 order-service:8082 kitchen-service:8083 restauran
   echo "$code $jar $s"
   [ "$code $jar" = "200 current" ] || failed=1
 done
+code=$(wait_for_url http://localhost:8190/realms/ftgo/.well-known/openid-configuration)
+echo "$code keycloak"; [ "$code" = 200 ] || failed=1
 exit $failed
