@@ -1,6 +1,6 @@
 = Running and testing
 
-You need Java 17, Maven 3.6.3 or later, Docker with Docker Compose, and about 16 GB of memory.
+You need Java 25, Maven 3.6.3 or later, Docker with Docker Compose, and about 16 GB of memory.
 
 [cols="2,3",options="header"]
 |===

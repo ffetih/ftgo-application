@@ -1,0 +1,32 @@
+= Step 6: Java 17 to 25
+
+Tag: `java-25`. link:{repo}/compare/opentelemetry..java-25[Compare the code]
+
+[cols="2,1,1",options="header"]
+|===
+| Where Java runs | Before | After
+| Build and tests (`maven.compiler.release`) | 17 | 25
+| Services in Docker (`amazoncorretto`) | 17.0.1 | 25.0.5
+|===
+
+Nothing broke. No library and no line of Java code had to change.
+Spring Boot 3.5 supports Java 25, and the old libraries that open JDK internals were already gone:
+JAXB in xref:boot-2.7.adoc[step 2] and Cucumber in xref:java-17.adoc[step 3].
+
+== The Docker image was the real work
+
+The services used a base image from Eventuate. Even its newest version has Java 17. With only the build on Java 25,
+the unit tests would pass and no service would start. We saw the same trap in xref:boot-2.7.adoc[step 2],
+the other way round.
+
+That image had only three lines, so they are now in this repository. One `docker/java-service/Dockerfile` replaces
+8 files that were almost the same, and the Java version is one line in `.env`.
+
+== What did not change on purpose
+
+Kafka, MySQL and DynamoDB run in their own containers and only talk over the network, so they do not need Java 25.
+Changing them now would hide the reason if a test failed.
+
+== Result
+
+Same 72 tests as before: none missing, none new, none broken. All 8 services are healthy.

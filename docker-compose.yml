@@ -1,4 +1,3 @@
-version: '3'
 services:
   zookeeper:
     image: eventuateio/eventuate-zookeeper:$EVENTUATE_COMMON_VERSION
@@ -93,8 +92,10 @@ services:
   ftgo-consumer-service:
     build: 
       context: ./services/ftgo-consumer-service
+      dockerfile: ../../docker/java-service/Dockerfile
       args:
-          baseImageVersion: ${EVENTUATE_JAVA_BASE_IMAGE_VERSION}
+        javaVersion: ${JAVA_IMAGE_VERSION}
+        service: ftgo-consumer-service
     ports:
       - "8081:8080"
     depends_on:
@@ -114,8 +115,10 @@ services:
   ftgo-order-service:
     build: 
       context: ./services/ftgo-order-service
+      dockerfile: ../../docker/java-service/Dockerfile
       args:
-          baseImageVersion: ${EVENTUATE_JAVA_BASE_IMAGE_VERSION}
+        javaVersion: ${JAVA_IMAGE_VERSION}
+        service: ftgo-order-service
     ports:
       - "8082:8080"
     depends_on:
@@ -136,8 +139,10 @@ services:
   ftgo-kitchen-service:
       build: 
         context: ./services/ftgo-kitchen-service
+        dockerfile: ../../docker/java-service/Dockerfile
         args:
-            baseImageVersion: ${EVENTUATE_JAVA_BASE_IMAGE_VERSION}
+          javaVersion: ${JAVA_IMAGE_VERSION}
+          service: ftgo-kitchen-service
       ports:
         - "8083:8080"
       depends_on:
@@ -158,8 +163,10 @@ services:
   ftgo-restaurant-service:
       build: 
         context: ./services/ftgo-restaurant-service
+        dockerfile: ../../docker/java-service/Dockerfile
         args:
-            baseImageVersion: ${EVENTUATE_JAVA_BASE_IMAGE_VERSION}
+          javaVersion: ${JAVA_IMAGE_VERSION}
+          service: ftgo-restaurant-service
       ports:
         - "8084:8080"
       depends_on:
@@ -180,8 +187,10 @@ services:
   ftgo-accounting-service:
         build: 
           context: ./services/ftgo-accounting-service
+          dockerfile: ../../docker/java-service/Dockerfile
           args:
-              baseImageVersion: ${EVENTUATE_JAVA_BASE_IMAGE_VERSION}
+            javaVersion: ${JAVA_IMAGE_VERSION}
+            service: ftgo-accounting-service
         ports:
           - "8085:8080"
         depends_on:
@@ -202,8 +211,10 @@ services:
   ftgo-delivery-service:
     build: 
       context: ./services/ftgo-delivery-service
+      dockerfile: ../../docker/java-service/Dockerfile
       args:
-          baseImageVersion: ${EVENTUATE_JAVA_BASE_IMAGE_VERSION}
+        javaVersion: ${JAVA_IMAGE_VERSION}
+        service: ftgo-delivery-service
     ports:
       - "8089:8080"
     depends_on:
@@ -224,8 +235,10 @@ services:
   ftgo-order-history-service:
     build: 
       context: ./services/ftgo-order-history-service
+      dockerfile: ../../docker/java-service/Dockerfile
       args:
-          baseImageVersion: ${EVENTUATE_JAVA_BASE_IMAGE_VERSION}
+        javaVersion: ${JAVA_IMAGE_VERSION}
+        service: ftgo-order-history-service
     ports:
       - "8086:8080"
     depends_on:
@@ -246,8 +259,10 @@ services:
   ftgo-api-gateway:
     build: 
       context: ./services/ftgo-api-gateway
+      dockerfile: ../../docker/java-service/Dockerfile
       args:
-          baseImageVersion: ${EVENTUATE_JAVA_BASE_IMAGE_VERSION}
+        javaVersion: ${JAVA_IMAGE_VERSION}
+        service: ftgo-api-gateway
     ports:
       - "8087:8080"
     environment:

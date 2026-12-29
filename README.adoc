@@ -14,8 +14,8 @@ The application and its design are his work. The modernization is mine.
 | 3 | Java 8 to 17 | `java-17` | link:https://github.com/ffetih/ftgo-application/compare/boot-2.7..java-17[compare]
 | 4 | Spring Boot 3.5, `javax` to `jakarta` | `boot-3.5` | link:https://github.com/ffetih/ftgo-application/compare/java-17..boot-3.5[compare]
 | 5 | Zipkin to OpenTelemetry and Jaeger | `opentelemetry` | link:https://github.com/ffetih/ftgo-application/compare/boot-3.5..opentelemetry[compare]
-| 6 | Java 25 | next |
-| 7 | Spring Boot 4 | planned |
+| 6 | Java 17 to 25 | `java-25` | link:https://github.com/ffetih/ftgo-application/compare/opentelemetry..java-25[compare]
+| 7 | Spring Boot 4 | next |
 |===
 
 After the upgrade the application gets new parts, again one at a time:
@@ -150,7 +150,7 @@ All the services' business logic is implemented using Domain-Driven design aggre
 
 === Pre-requisites
 
-* Java 17
+* Java 25
 * Maven 3.6.3+
 * Docker and Docker Compose
 * Internet access so that Maven and Docker can download dependencies and container images

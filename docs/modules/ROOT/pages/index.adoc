@@ -15,8 +15,8 @@ The application and its design are his work. The modernization is mine.
 | 3 | xref:java-17.adoc[Java 8 to 17] | `java-17` | link:{repo}/compare/boot-2.7..java-17[compare]
 | 4 | xref:boot-3.5.adoc[Spring Boot 3.5, javax to jakarta] | `boot-3.5` | link:{repo}/compare/java-17..boot-3.5[compare]
 | 5 | xref:opentelemetry.adoc[OpenTelemetry and Jaeger] | `opentelemetry` | link:{repo}/compare/boot-3.5..opentelemetry[compare]
-| 6 | Java 25 | next |
-| 7 | Spring Boot 4 | planned |
+| 6 | xref:java-25.adoc[Java 17 to 25] | `java-25` | link:{repo}/compare/opentelemetry..java-25[compare]
+| 7 | Spring Boot 4 | next |
 |===
 
 == What comes next
