@@ -68,7 +68,7 @@ public class KitchenServiceInMemoryIntegrationTest {
   public void shouldCreateTicket() {
 
     long restaurantId = System.currentTimeMillis();
-    Restaurant restaurant = new Restaurant(restaurantId, Collections.emptyList());
+    Restaurant restaurant = new Restaurant(restaurantId, "rita", Collections.emptyList());
 
     restaurantRepository.save(restaurant);
 

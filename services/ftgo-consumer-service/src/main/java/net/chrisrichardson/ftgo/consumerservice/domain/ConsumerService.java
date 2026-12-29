@@ -7,6 +7,7 @@ import net.chrisrichardson.ftgo.common.PersonName;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 public class ConsumerService {
@@ -28,6 +29,10 @@ public class ConsumerService {
     consumerRepository.save(rwe.result);
     domainEventPublisher.publish(Consumer.class, rwe.result.getId(), rwe.events);
     return rwe;
+  }
+
+  public List<Consumer> findByUserId(String userId) {
+    return consumerRepository.findByUserId(userId);
   }
 
   public Optional<Consumer> findById(long consumerId) {

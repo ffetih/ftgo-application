@@ -35,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties={"order.destinations.orderServiceUrl=http://localhost:${wiremock.server.port}",
                 "order.destinations.orderHistoryServiceUrl=http://localhost:8083",
+                "restaurant.destinations.restaurantServiceUrl=http://localhost:9999",
+                "restaurant.destinations.kitchenServiceUrl=http://localhost:9999",
                 "consumer.destinations.consumerServiceUrl=http://localhost:9999"
                   })
 @EnableWireMock // a random port, in ${wiremock.server.port}

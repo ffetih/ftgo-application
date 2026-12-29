@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 
 public class KitchenService {
 
@@ -22,8 +22,8 @@ public class KitchenService {
   @Autowired
   private RestaurantRepository restaurantRepository;
 
-  public void createMenu(long id, RestaurantMenu menu) {
-    Restaurant restaurant = new Restaurant(id, menu.getMenuItems());
+  public void createMenu(long id, String userId, RestaurantMenu menu) {
+    Restaurant restaurant = new Restaurant(id, userId, menu.getMenuItems());
     restaurantRepository.save(restaurant);
   }
 
@@ -38,6 +38,15 @@ public class KitchenService {
     ticketRepository.save(rwe.result);
     domainEventPublisher.publish(rwe.result, rwe.events);
     return rwe.result;
+  }
+
+  public List<Ticket> findTicketsOfOwner(String userId) {
+    return ticketRepository.findByOwnerWithLineItems(userId);
+  }
+
+  /** Empty when there is no such ticket, or when the event about the restaurant is not here yet. */
+  public Optional<String> findOwnerOfTicket(long ticketId) {
+    return ticketRepository.findOwner(ticketId);
   }
 
   @Transactional

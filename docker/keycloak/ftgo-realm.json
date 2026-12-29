@@ -106,6 +106,24 @@
       "realmRoles": [
         "courier"
       ]
+    },
+    {
+      "username": "ron",
+      "enabled": true,
+      "email": "ron@example.com",
+      "emailVerified": true,
+      "firstName": "Ron",
+      "lastName": "Doe",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "ron",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "restaurant"
+      ]
     }
   ]
 }

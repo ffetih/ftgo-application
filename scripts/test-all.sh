@@ -23,4 +23,5 @@ echo "end-to-end: mvn=$rc"; [ $rc = 0 ] || failed=1
 for s in delivery order; do scripts/test-component.sh $s || failed=1; done
 python3 scripts/compare_tests.py || failed=1
 [ $failed = 0 ] && echo "ALL GREEN" || echo "FAILED"
+echo "only the order service is running now, scripts/up.sh starts all of them"
 exit $failed

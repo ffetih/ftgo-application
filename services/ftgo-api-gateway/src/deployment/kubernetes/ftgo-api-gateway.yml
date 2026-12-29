@@ -49,6 +49,10 @@ spec:
             value: http://ftgo-order-history-service:8080
           - name: CONSUMER_DESTINATIONS_CONSUMERSERVICEURL
             value: http://ftgo-consumer-service:8080
+          - name: RESTAURANT_DESTINATIONS_RESTAURANTSERVICEURL
+            value: http://ftgo-restaurant-service:8080
+          - name: RESTAURANT_DESTINATIONS_KITCHENSERVICEURL
+            value: http://ftgo-kitchen-service:8080
         livenessProbe:
           httpGet:
             path: /actuator/health

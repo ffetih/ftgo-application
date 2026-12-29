@@ -26,10 +26,14 @@ public class Restaurant {
   @CollectionTable(name = "kitchen_service_restaurant_menu_items")
   private List<MenuItem> menuItems;
 
+  // the owner: "sub" in the token of the user who created the restaurant
+  private String userId;
+
   private Restaurant() {
   }
 
-  public Restaurant(long id, List<MenuItem> menuItems) {
+  public Restaurant(long id, String userId, List<MenuItem> menuItems) {
+    this.userId = userId;
     this.id = id;
     this.menuItems = menuItems;
   }

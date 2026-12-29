@@ -7,6 +7,7 @@ import net.chrisrichardson.ftgo.kitchenservice.api.TicketDetails;
 import net.chrisrichardson.ftgo.kitchenservice.domain.KitchenService;
 import net.chrisrichardson.ftgo.kitchenservice.domain.Ticket;
 import net.chrisrichardson.ftgo.kitchenservice.messagehandlers.KitchenServiceMessageHandlersConfiguration;
+import net.chrisrichardson.ftgo.security.CurrentUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -41,6 +42,11 @@ public abstract class MessagingBase {
 
   @MockitoBean
   private KitchenService kitchenService;
+
+  // The scan of the domain package also finds the configuration of KitchenServiceInMemoryIntegrationTest,
+  // and that one brings the controllers. Without a web server there is no CurrentUser for them.
+  @MockitoBean
+  private CurrentUser currentUser;
 
   @BeforeEach
   public void setup() {

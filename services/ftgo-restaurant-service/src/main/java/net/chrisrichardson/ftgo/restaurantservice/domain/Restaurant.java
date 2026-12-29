@@ -22,6 +22,9 @@ public class Restaurant {
   @Embedded
   private RestaurantMenu menu;
 
+  // the owner: "sub" in the token of the user who created the restaurant
+  private String userId;
+
   private Restaurant() {
   }
 
@@ -38,7 +41,8 @@ public class Restaurant {
   }
 
 
-  public Restaurant(String name, RestaurantMenu menu) {
+  public Restaurant(String name, RestaurantMenu menu, String userId) {
+    this.userId = userId;
     this.name = name;
     this.menu = menu;
   }

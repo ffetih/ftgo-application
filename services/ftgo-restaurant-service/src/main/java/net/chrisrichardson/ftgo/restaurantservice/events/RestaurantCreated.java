@@ -7,6 +7,8 @@ public class RestaurantCreated implements RestaurantDomainEvent {
   private String name;
   private Address address;
   private RestaurantMenu menu;
+  // the owner: "sub" in the token of the user who created the restaurant
+  private String userId;
 
   public String getName() {
     return name;
@@ -15,7 +17,8 @@ public class RestaurantCreated implements RestaurantDomainEvent {
   private RestaurantCreated() {
   }
 
-  public RestaurantCreated(String name, Address address, RestaurantMenu menu) {
+  public RestaurantCreated(String name, Address address, RestaurantMenu menu, String userId) {
+    this.userId = userId;
     this.name = name;
     this.address = address;
     this.menu = menu;
@@ -36,6 +39,14 @@ public class RestaurantCreated implements RestaurantDomainEvent {
 
   public void setName(String name) {
     this.name = name;
+  }
+
+  public String getUserId() {
+    return userId;
+  }
+
+  public void setUserId(String userId) {
+    this.userId = userId;
   }
 
   public Address getAddress() {

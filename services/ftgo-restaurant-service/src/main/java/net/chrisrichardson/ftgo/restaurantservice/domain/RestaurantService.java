@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Transactional
@@ -17,14 +18,22 @@ public class RestaurantService {
   @Autowired
   private RestaurantDomainEventPublisher restaurantDomainEventPublisher;
 
-  public Restaurant create(CreateRestaurantRequest request) {
-    Restaurant restaurant = new Restaurant(request.getName(), request.getMenu());
+  public Restaurant create(CreateRestaurantRequest request, String userId) {
+    Restaurant restaurant = new Restaurant(request.getName(), request.getMenu(), userId);
     restaurantRepository.save(restaurant);
-    restaurantDomainEventPublisher.publish(restaurant, Collections.singletonList(new RestaurantCreated(request.getName(), request.getAddress(), request.getMenu())));
+    restaurantDomainEventPublisher.publish(restaurant, Collections.singletonList(new RestaurantCreated(request.getName(), request.getAddress(), request.getMenu(), userId)));
     return restaurant;
   }
 
   public Optional<Restaurant> findById(long restaurantId) {
-    return restaurantRepository.findById(restaurantId);
+    return restaurantRepository.findWithMenu(restaurantId);
+  }
+
+  public List<Restaurant> findAll() {
+    return restaurantRepository.findAllWithMenu();
+  }
+
+  public List<Restaurant> findByOwner(String userId) {
+    return restaurantRepository.findByOwnerWithMenu(userId);
   }
 }

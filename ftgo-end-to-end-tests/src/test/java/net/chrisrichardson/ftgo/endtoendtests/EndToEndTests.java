@@ -33,12 +33,15 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.List;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EndToEndTests {
 
@@ -187,6 +190,55 @@ public class EndToEndTests {
       assertEquals(403, send(user, post(availability, JSonMapper.toJson(new CourierAvailability(true)))).statusCode(), user);
       assertEquals(403, send(user, get(delivery)).statusCode(), user);
     }
+  }
+
+  @Test
+  public void shouldLetOnlyTheOwnerOfTheRestaurantSeeAndAcceptATicket() {
+    createOrder(); // in the restaurant of rita
+    noteCourierAvailable();
+
+    String tickets = baseUrl(apiGatewayPort, "tickets");
+    String accept = tickets + "/" + orderId + "/accept"; // the ticket has the id of the order
+
+    // ron has the same role, but another restaurant
+    assertFalse(getList("ron", tickets, "id").contains(orderId));
+    assertEquals(403, send("ron", post(accept, newTicketAcceptance())).statusCode());
+    assertEquals("AWAITING_ACCEPTANCE", getStateOfTicket(tickets));
+
+    assertEquals(200, send("rita", post(accept, newTicketAcceptance())).statusCode());
+    assertEquals("ACCEPTED", getStateOfTicket(tickets));
+  }
+
+  private String getStateOfTicket(String tickets) {
+    return JsonPath.from(send("rita", get(tickets)).body()).getString("find { it.id == " + orderId + " }.state");
+  }
+
+  @Test
+  public void shouldListRestaurantsWithTheirMenus() {
+    int id = createRestaurant(); // as rita
+    String restaurants = baseUrl(apiGatewayPort, "restaurants");
+
+    JsonPath all = JsonPath.from(send("alice", get(restaurants)).body());
+    assertEquals(RESTAURANT_NAME, all.getString("find { it.id == " + id + " }.name"));
+    assertEquals(priceOfChickenVindaloo.asString(), all.getString("find { it.id == " + id + " }.menu.menuItems[0].price"));
+
+    assertTrue(getList("rita", restaurants + "?mine=true", "id").contains(id));
+    assertFalse(getList("ron", restaurants + "?mine=true", "id").contains(id));
+  }
+
+  @Test
+  public void shouldListOnlyMyConsumers() {
+    int id = createConsumer(); // as alice
+    String consumers = baseUrl(apiGatewayPort, "consumers");
+
+    assertTrue(getList("alice", consumers, "consumerId").contains(id));
+    assertFalse(getList("bob", consumers, "consumerId").contains(id));
+  }
+
+  private List<Integer> getList(String user, String url, String field) {
+    HttpResponse<String> response = send(user, get(url));
+    assertEquals(200, response.statusCode(), url);
+    return JsonPath.from(response.body()).getList(field);
   }
 
   private HttpResponse<String> send(String user, HttpRequest.Builder request) {

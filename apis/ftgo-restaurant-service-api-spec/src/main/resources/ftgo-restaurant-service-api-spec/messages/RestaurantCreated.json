@@ -4,6 +4,10 @@
     "name": {
       "type": "string"
     },
+    "userId": {
+      "type": "string",
+      "description": "the owner, sub in the token of the user who created the restaurant"
+    },
     "address": {
       "type": "object",
       "properties": {
