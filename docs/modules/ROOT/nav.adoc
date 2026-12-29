@@ -7,5 +7,7 @@
 ** xref:opentelemetry.adoc[5. OpenTelemetry and Jaeger]
 ** xref:java-25.adoc[6. Java 25]
 ** xref:boot-4.1.adoc[7. Spring Boot 4.1]
+** xref:kafka-kraft.adoc[8. Kafka without ZooKeeper]
+* xref:eventuate.adoc[Eventuate versions]
 * xref:problems.adoc[Problems found]
 * xref:running.adoc[Running and testing]

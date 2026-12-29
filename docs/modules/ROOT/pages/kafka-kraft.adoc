@@ -1,0 +1,89 @@
+= Step 8: Kafka without ZooKeeper
+
+ZooKeeper had two users here, so it cannot simply be deleted. First somebody else has to do its work.
+
+....
+Before
+  Kafka --"which topics exist, who is the controller?"--+
+                                                        +--> ZooKeeper
+  CDC ----"I am the leader, I hold the lock"------------+
+
+After
+  Kafka --> its own __cluster_metadata log (KRaft)
+  CDC ----> a Kafka consumer group
+....
+
+Each part is a commit of its own. If a test fails, the reason is either the CDC service or Kafka, not both.
+
+== The leader of the CDC service
+
+The CDC service reads the MySQL binlog and sends every new message to Kafka. If two instances did this at the same
+time, every message would be sent twice. So one instance is the leader and the others wait.
+
+ZooKeeper held the lock for that. A Kafka consumer group can do the same: inside a group, only one consumer gets a
+partition. Whoever gets partition 0 is the leader. If it stops, Kafka gives the partition to another instance.
+
+Eventuate already has the code for this. It is one line in `docker-compose.yml`:
+
+----
+SPRING_PROFILES_ACTIVE: KafkaLeadership
+----
+
+The first group in the list is the lock. It has the name that the lock had in ZooKeeper, and one member: the leader.
+
+.The consumer groups in the Kafka UI
+image::kafka-consumer-groups.png[List of consumer groups, the first one is /eventuate/cdc/leader/common with one member]
+
+== The metadata of Kafka
+
+KRaft means Kafka with the Raft protocol. Kafka keeps its topics and settings in a log of its own, and a Kafka node
+is the controller. This project has one node, so it has both roles: `broker,controller`.
+
+The Eventuate image has Kafka 3.2.3 and only works with ZooKeeper. The new one is the official `apache/kafka` image,
+version 4.3.2. The version is one line in `.env`.
+
+== The Kafka settings
+
+The image turns every `KAFKA_...` variable into a setting: `KAFKA_NUM_PARTITIONS` becomes `num.partitions`.
+As soon as you set one of them, the image does not use its default file any more, so all of these are needed.
+
+[cols="3,2,4",options="header"]
+|===
+| Variable | Value | Why
+| `KAFKA_NODE_ID` | `1` | every node needs its own number
+| `KAFKA_PROCESS_ROLES` | `broker,controller` | switches KRaft on, one node does both jobs
+| `KAFKA_CONTROLLER_QUORUM_VOTERS` | `1@kafka:9093` | who may vote for the controller: node 1, only itself
+| `KAFKA_CONTROLLER_LISTENER_NAMES` | `CONTROLLER` | the listener that the controllers use
+| `KAFKA_INTER_BROKER_LISTENER_NAME` | `LC` | the listener that the brokers use between them
+| `KAFKA_NUM_PARTITIONS` | `2` | the Eventuate image had 2, the default is 1
+| `KAFKA_..._REPLICATION_FACTOR`, `KAFKA_..._MIN_ISR` | `1` | the defaults need up to 3 brokers, here is only one
+| `KAFKA_LOG_DIRS` | `/tmp/kraft-combined-logs` | the data goes away with the container, as before
+| `KAFKA_HEAP_OPTS` | `-Xmx512m` | it was 192 MB, but the controller now runs in the same process
+|===
+
+Kafka has three listeners, one for each kind of client:
+
+[cols="1,1,3",options="header"]
+|===
+| Name | Port | Who uses it
+| `LC` | 29092 | the services and the CDC, inside the Docker network
+| `LX` | 9092 | the tests, from outside the containers
+| `CONTROLLER` | 9093 | only Kafka itself, so the port is not published
+|===
+
+A client first asks Kafka for its address and then connects to the answer. That answer is
+`KAFKA_ADVERTISED_LISTENERS`: `kafka` inside Docker and `localhost` outside. This is why one listener is not enough.
+
+`KAFKA_NUM_PARTITIONS` is easy to forget. Nothing would fail, but every new topic would have one partition and
+the consumers could not share the work any more.
+
+.Every topic still has 2 partitions, only the internal one of Kafka has 50
+image::kafka-topics.png[List of 15 topics with their partitions]
+
+The official image has no health check, so `docker-compose.yml` has one now. The setting
+`eventuatelocal.zookeeper.connection.string` is gone from the services. No code reads it there.
+
+== What is different in production
+
+The scripts start with empty containers every time, so there was nothing to move. A real cluster has to migrate its
+metadata from ZooKeeper to KRaft first, and it has to do that on Kafka 3.x: Kafka 4 cannot talk to ZooKeeper at all.

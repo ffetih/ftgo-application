@@ -1,0 +1,44 @@
+= Eventuate versions
+
+https://eventuate.io[Eventuate] is the framework behind the sagas, the outbox and the event sourcing.
+It is the part that decides how far the rest can go: a Spring Boot upgrade needs an Eventuate release that supports it.
+
+[cols="3,2,2,2,2",options="header"]
+|===
+| | Start | xref:boot-2.7.adoc[Step 2] | xref:boot-3.5.adoc[Step 4] | xref:boot-4.1.adoc[Step 7]
+| Spring Boot | 2.2 | 2.7 | 3.5 | 4.1
+| *Eventuate platform* | *2022.0* | *2023.1* | *2026.0* | *2026.1*
+5+h| Libraries, versions from the platform BOM
+| `eventuate-tram` (messages, outbox) | 0.30.0 | 0.34.0 | 0.37.0 | 0.39.0
+| `eventuate-tram-sagas` | 0.19.0 | 0.23.0 | 0.26.0 | 0.27.0
+| `eventuate-local` (event sourcing) | 0.38.0 | 0.41.0 | 0.44.0 | 0.45.0
+| `eventuate-common` | 0.15.0 | 0.18.0 | 0.21.0 | 0.22.0
+| `eventuate-util` | 0.14.1 | 0.16.0 | 0.19.0 | 0.20.0
+| Tracing | Sleuth | Sleuth | Micrometer 0.1.0 | Micrometer 0.2.0
+5+h| Docker images, versions in `.env`
+| `eventuate-cdc-service` | 0.13.0 | 0.16.0 | 0.19.0 | 0.20.0
+| `eventuate-mysql8` | 0.15.0 | 0.18.0 | 0.21.0 | 0.22.0
+| `eventuate-kafka`, `eventuate-zookeeper` | 0.15.0 | 0.18.0 | 0.21.0 | 0.22.0
+|===
+
+Steps 3, 5 and 6 did not change these versions. The Micrometer tracing library is used since
+xref:opentelemetry.adoc[step 5].
+
+== How to read it
+
+* *Choose one number, not ten.* The POM has only the platform version. The BOM behind it brings libraries that
+belong together.
+* *The images have to follow by hand.* Maven does not know them. The MySQL image creates the tables that the libraries
+write to. In xref:boot-2.7.adoc[step 2] the new library started to write to a new column, `message_partition`.
+* *Go from release to release with the Spring Boot version it was built for.* That is why 2023.1 came with Boot 2.7
+and not directly 2026.1.
+
+== Eventuate images that are not used any more
+
+[cols="2,3,2",options="header"]
+|===
+| Image | Now | Since
+| Java base image, Java 17 at most | own `docker/java-service/Dockerfile` | xref:java-25.adoc[step 6]
+| `eventuate-kafka`, Kafka 3.2.3 | official `apache/kafka` 4.3.2 | xref:kafka-kraft.adoc[step 8]
+| `eventuate-zookeeper` | nothing | xref:kafka-kraft.adoc[step 8]
+|===
