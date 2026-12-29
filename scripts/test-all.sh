@@ -5,7 +5,7 @@ source "$(dirname "$0")/common.sh"
 failed=0
 
 dc down >/dev/null 2>&1
-dc up -d --build mysql zookeeper kafka dynamodblocal dynamodblocal-init >/dev/null 2>&1
+dc up -d --build mysql kafka dynamodblocal dynamodblocal-init >/dev/null 2>&1
 wait_for_mysql || exit 1
 sleep 15
 mvn -B -fae clean verify -DskipITs=false > logs/unit-integration.log 2>&1; rc=$?

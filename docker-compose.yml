@@ -1,26 +1,32 @@
 services:
-  zookeeper:
-    image: eventuateio/eventuate-zookeeper:$EVENTUATE_COMMON_VERSION
-    ports:
-      - 2181:2181
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
-      KAFKA_HEAP_OPTS: -Xmx64m
-
+  # one node with both KRaft roles, no ZooKeeper
   kafka:
-    image: "eventuateio/eventuate-kafka:$EVENTUATE_MESSAGING_KAFKA_IMAGE_VERSION"
+    image: apache/kafka:$KAFKA_VERSION
     ports:
       - 9092:9092
-    depends_on:
-      - zookeeper
     environment:
-      KAFKA_LISTENERS: LC://kafka:29092,LX://kafka:9092
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: LC://kafka:29092,LX://kafka:9092,CONTROLLER://kafka:9093
       KAFKA_ADVERTISED_LISTENERS: LC://kafka:29092,LX://${DOCKER_HOST_IP:-localhost}:9092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: LC:PLAINTEXT,LX:PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: LC:PLAINTEXT,LX:PLAINTEXT,CONTROLLER:PLAINTEXT
       KAFKA_INTER_BROKER_LISTENER_NAME: LC
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # same as in the Eventuate image, the default is 1
+      KAFKA_NUM_PARTITIONS: 2
+      # the defaults need three brokers
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_HEAP_OPTS: -Xmx192m
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_HEAP_OPTS: -Xmx512m
+    healthcheck:
+      test: nc -z kafka 29092
+      interval: 2s
+      retries: 30
   mysql:
     build:
       context: ./docker/mysql
@@ -111,7 +117,6 @@ services:
       SPRING_DATASOURCE_PASSWORD: ftgo_consumer_service_password
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.jdbc.Driver
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
       EVENTUATE_DATABASE_SCHEMA: ftgo_consumer_service
   ftgo-order-service:
     build: 
@@ -135,7 +140,6 @@ services:
       SPRING_DATASOURCE_PASSWORD: ftgo_order_service_password
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.jdbc.Driver
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
       EVENTUATE_DATABASE_SCHEMA: ftgo_order_service
   ftgo-kitchen-service:
       build: 
@@ -149,7 +153,6 @@ services:
       depends_on:
         - mysql
         - kafka
-        - zookeeper
         - cdc-service
       environment:
         MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
@@ -159,7 +162,6 @@ services:
         SPRING_DATASOURCE_PASSWORD: ftgo_kitchen_service_password
         SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.jdbc.Driver
         EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-        EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
         EVENTUATE_DATABASE_SCHEMA: ftgo_kitchen_service
   ftgo-restaurant-service:
       build: 
@@ -173,7 +175,6 @@ services:
       depends_on:
         - mysql
         - kafka
-        - zookeeper
         - cdc-service
       environment:
         MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
@@ -183,7 +184,6 @@ services:
         SPRING_DATASOURCE_PASSWORD: ftgo_restaurant_service_password
         SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.jdbc.Driver
         EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-        EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
         EVENTUATE_DATABASE_SCHEMA: ftgo_restaurant_service
   ftgo-accounting-service:
         build: 
@@ -197,7 +197,6 @@ services:
         depends_on:
           - mysql
           - kafka
-          - zookeeper
           - cdc-service
         environment:
           MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
@@ -207,7 +206,6 @@ services:
           SPRING_DATASOURCE_PASSWORD: ftgo_accounting_service_password
           SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.jdbc.Driver
           EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-          EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
           EVENTUATE_DATABASE_SCHEMA: ftgo_accounting_service
   ftgo-delivery-service:
     build: 
@@ -231,7 +229,6 @@ services:
       SPRING_DATASOURCE_PASSWORD: ftgo_delivery_service_password
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.jdbc.Driver
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
       EVENTUATE_DATABASE_SCHEMA: ftgo_delivery_service
   ftgo-order-history-service:
     build: 
@@ -244,7 +241,6 @@ services:
       - "8086:8080"
     depends_on:
       - kafka
-      - zookeeper
       - cdc-service
       - dynamodblocal
       - dynamodblocal-init
@@ -252,7 +248,6 @@ services:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-      EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-idkey}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-access_key}
       AWS_DYNAMODB_ENDPOINT_URL: http://dynamodblocal:8000
