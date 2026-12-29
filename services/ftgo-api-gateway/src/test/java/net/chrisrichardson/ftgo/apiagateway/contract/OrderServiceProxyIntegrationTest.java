@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @DirtiesContext
 public class OrderServiceProxyIntegrationTest {
 
-  @Value("${stubrunner.runningstubs.ftgo-order-service-contracts.port}")
+  @Value("${spring.cloud.contract.stubrunner.runningstubs.ftgo-order-service-contracts.port}")
   private int port;
   private OrderDestinations orderDestinations;
   private OrderServiceProxy orderService;

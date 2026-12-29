@@ -1,20 +1,19 @@
 package net.chrisrichardson.ftgo.apiagateway;
 
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import net.chrisrichardson.ftgo.apiagateway.orders.OrderDetails;
 import net.chrisrichardson.ftgo.apiagateway.proxies.OrderInfo;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.wiremock.spring.EnableWireMock;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
@@ -34,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
                 "order.destinations.orderHistoryServiceUrl=http://localhost:8083",
                 "consumer.destinations.consumerServiceUrl=http://localhost:9999"
                   })
-@AutoConfigureWireMock(port=0)
+@EnableWireMock // a random port, in ${wiremock.server.port}
 public class ApiGatewayIntegrationTest {
 
     @LocalServerPort
@@ -57,8 +56,7 @@ public class ApiGatewayIntegrationTest {
         ResponseEntity<String> z = client
                 .post()
                 .body(BodyInserters.fromValue("{}"))
-                .exchange()
-                .flatMap(r -> r.toEntity(String.class))
+                .exchangeToMono(r -> r.toEntity(String.class))
                 .block();
 
         assertNotNull(z);
@@ -70,12 +68,12 @@ public class ApiGatewayIntegrationTest {
     }
 
     @Test
-    public void shouldProxyGetOrderDetails() throws JsonProcessingException {
+    public void shouldProxyGetOrderDetails() {
 
         String orderId = "1";
 
         OrderDetails expectedOrderDetails = new OrderDetails(new OrderInfo(orderId, "CREATED"));
-        ObjectMapper objectMapper = new ObjectMapper();
+        JsonMapper objectMapper = new JsonMapper();
 
         String body = objectMapper.writeValueAsString(expectedOrderDetails.getOrderInfo());
 
@@ -92,8 +90,7 @@ public class ApiGatewayIntegrationTest {
 
         ResponseEntity<OrderDetails> z = client
                 .get()
-                .exchange()
-                .flatMap(r -> r.toEntity(OrderDetails.class))
+                .exchangeToMono(r -> r.toEntity(OrderDetails.class))
                 .block();
 
         assertNotNull(z);

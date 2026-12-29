@@ -1,6 +1,6 @@
 package net.chrisrichardson.ftgo.common;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
+import tools.jackson.databind.DatabindException;
 import io.eventuate.common.json.mapper.JSonMapper;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -77,7 +77,7 @@ public class MoneySerializationTest {
       JSonMapper.fromJson("{\"price\": { \"amount\" : \"12.34\"} }", MoneyContainer.class);
       fail("expected exception");
     } catch (RuntimeException e) {
-      assertEquals(JsonMappingException.class, e.getCause().getClass());
+      assertEquals(DatabindException.class, e.getCause().getClass());
     }
   }
 

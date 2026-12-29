@@ -118,7 +118,7 @@ public class EndToEndTests {
   public static void initialize() {
     CommonJsonMapperInitializer.registerMoneyModule();
 
-    RestAssured.config = RestAssuredConfig.config().objectMapperConfig(new ObjectMapperConfig().jackson2ObjectMapperFactory(
+    RestAssured.config = RestAssuredConfig.config().objectMapperConfig(new ObjectMapperConfig().jackson3ObjectMapperFactory(
             (aClass, s) -> JSonMapper.objectMapper
     ));
 
