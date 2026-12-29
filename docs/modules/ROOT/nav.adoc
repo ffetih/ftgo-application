@@ -6,5 +6,6 @@
 ** xref:boot-3.5.adoc[4. Spring Boot 3.5 and jakarta]
 ** xref:opentelemetry.adoc[5. OpenTelemetry and Jaeger]
 ** xref:java-25.adoc[6. Java 25]
+** xref:boot-4.1.adoc[7. Spring Boot 4.1]
 * xref:problems.adoc[Problems found]
 * xref:running.adoc[Running and testing]

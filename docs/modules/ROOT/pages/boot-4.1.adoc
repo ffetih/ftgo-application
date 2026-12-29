@@ -1,0 +1,89 @@
+= Step 7: Spring Boot 4.1
+
+Tag: `boot-4.1`. link:{repo}/compare/java-25..boot-4.1[Compare the code]
+
+[cols="2,1,1",options="header"]
+|===
+| | Before | After
+| Spring Boot | 3.5.16 | 4.1.4
+| Spring Cloud | 2025.0.3 | 2025.1.6
+| Spring Cloud Contract | 4.3.4 | 5.0.3
+| Eventuate platform | 2026.0 | 2026.1
+| springdoc | 2.10.3 | 3.1.1
+| REST Assured | from Spring Boot | 6.3.0
+|===
+
+Two smaller changes went first, each in a commit of its own: DynamoDB Local 3.3 and the move from JUnit 4 to JUnit 5.
+With them out of the way, a red test in this step had one possible reason less.
+
+== The dangerous one: a property that is ignored
+
+The address of the trace collector has a new name:
+
+[cols="1,3"]
+|===
+| Before | `management.otlp.tracing.endpoint`
+| After | `management.opentelemetry.tracing.export.otlp.endpoint`
+|===
+
+Spring Boot 4 does not complain about the old name. The services would start, all 72 tests would pass, and Jaeger
+would stay empty. No test looks at the traces, so check it by hand after the upgrade:
+
+----
+curl -s http://localhost:16686/api/v3/services
+----
+
+== A library alone is not enough any more
+
+Spring Boot 4 is split into many small modules. Before, a library on the classpath was enough to switch a feature on.
+Now it needs its starter. Two were missing here: `spring-boot-starter-opentelemetry` and
+`spring-boot-starter-webclient`. And `spring-boot-starter-web` is now called `spring-boot-starter-webmvc`.
+
+== Jackson 3
+
+* The packages moved from `com.fasterxml.jackson` to `tools.jackson`. The annotations did not move.
+* The web layer uses a `JsonMapper` bean, not an `ObjectMapper` bean.
+* A mapper cannot be changed after it is built. The Eventuate mapper needs our `Money` type, so
+`CommonJsonMapperInitializer` builds a new mapper and puts it in place of the old one.
+* `java.time` is built in, so `JavaTimeModule` is gone.
+
+The JSON in Kafka must stay the same, because other services read it. The contract tests check that.
+
+== What else broke
+
+[cols="2,3",options="header"]
+|===
+| What | Solution
+| `WebClient.exchange()` was removed | `exchangeToMono`
+| Spring Boot does not manage REST Assured any more | import its BOM
+| Spring Cloud does not manage Spring Cloud Contract any more | import its BOM
+| `jsonschema2pojo` wrote Jackson 2 annotations | version 1.3.4 with `annotationStyle` `jackson3`
+| `@AutoConfigureWireMock` was removed | `@EnableWireMock` from `wiremock-spring-boot-standalone`, only in `api-gateway`
+| `stubrunner.runningstubs.*` was renamed | `spring.cloud.contract.stubrunner.runningstubs.*`
+|===
+
+Use the `standalone` version of the WireMock library next to the stub runner. The other one brings a second copy of
+the WireMock classes, and the test context of `order-history-service` did not start with it.
+
+== I compared it with OpenRewrite
+
+I ran the free Spring Boot 4 recipes on a separate branch. In 2.5 minutes they changed 80 files, and I took 8 of them
+from there, among them the Jackson 3 version of `MoneyModule`. But "success" only means that files were changed.
+The result did not compile, and some changes were wrong for this project:
+
+* The Docker image went back from Java 25 to 17. The build would still use 25, so no service would start.
+* The JUnit 4 engine was removed while Cucumber still needed it. Those tests would silently not run.
+
+It is a good first draft. Read the diff like the pull request of a colleague you do not know yet.
+
+== What to watch
+
+Spring Cloud Contract moved to a new project, https://stubborn.sh[Stubborn]. Version 5.0.3 works here with
+Spring Boot 4.1, but there will be no new one. Moving to Stubborn is a step of its own.
+
+The `sun.misc.Unsafe` warning from xref:java-25.adoc[step 6] is gone. The newer libraries from the Spring Boot BOM
+do not cause it any more.
+
+== Result
+
+Same 72 tests as before: none missing, none new, none broken. All 8 services are healthy and all 8 send traces.
