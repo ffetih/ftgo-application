@@ -250,4 +250,61 @@
       </plugins>
     </pluginManagement>
   </build>
+
+  <profiles>
+    <!--
+      Changes javax to jakarta in our own sources, in place, before anything is compiled.
+      Only the sources:         mvn -N -Pjakarta initialize
+      Sources, then the build:  mvn -Pjakarta clean verify
+      Temporary: remove it when step 4 is done.
+    -->
+    <profile>
+      <id>jakarta</id>
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <version>3.1.0</version>
+            <!-- runs once, in the root project, which Maven builds first -->
+            <inherited>false</inherited>
+            <executions>
+              <execution>
+                <id>javax-to-jakarta</id>
+                <phase>initialize</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <taskdef name="javax2jakarta" classname="org.apache.tomcat.jakartaee.MigrationTask"
+                             classpathref="maven.plugin.classpath"/>
+                    <macrodef name="migrate">
+                      <attribute name="dir"/>
+                      <sequential>
+                        <!-- EE also covers javax.validation, the default profile does not -->
+                        <javax2jakarta src="${project.basedir}/@{dir}" dest="${project.basedir}/@{dir}" profile="EE"
+                                       excludes="*/pom.xml,*/target/*" matchExcludesAgainstPathName="true"/>
+                      </sequential>
+                    </macrodef>
+                    <migrate dir="base"/>
+                    <migrate dir="apis"/>
+                    <migrate dir="contracts"/>
+                    <migrate dir="services"/>
+                    <migrate dir="ftgo-end-to-end-tests"/>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+            <dependencies>
+              <dependency>
+                <groupId>org.apache.tomcat</groupId>
+                <artifactId>jakartaee-migration</artifactId>
+                <version>1.0.13</version>
+              </dependency>
+            </dependencies>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
