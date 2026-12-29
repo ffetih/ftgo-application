@@ -1,5 +1,7 @@
 = Step 8: Kafka without ZooKeeper
 
+Tag: `kafka-kraft`. link:{repo}/compare/boot-4.1..kafka-kraft[Compare the code]
+
 ZooKeeper had two users here, so it cannot simply be deleted. First somebody else has to do its work.
 
 ....
@@ -87,3 +89,18 @@ The official image has no health check, so `docker-compose.yml` has one now. The
 
 The scripts start with empty containers every time, so there was nothing to move. A real cluster has to migrate its
 metadata from ZooKeeper to KRaft first, and it has to do that on Kafka 3.x: Kafka 4 cannot talk to ZooKeeper at all.
+
+The Kubernetes files still have ZooKeeper. The tests do not cover them, so they are a task for the Argo CD step.
+
+== Result
+
+Same 72 tests as before: none missing, none new, none broken. All 8 services are healthy.
+There is one container less, and Kafka went from 3.2.3 to 4.3.2.
+
+Ask Kafka itself who the controller is:
+
+----
+docker compose exec kafka /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-server kafka:29092 describe --status
+----
+
+`LeaderId` is 1, the only node.

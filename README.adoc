@@ -16,7 +16,7 @@ The application and its design are his work. The modernization is mine.
 | 5 | Zipkin to OpenTelemetry and Jaeger | `opentelemetry` | link:https://github.com/ffetih/ftgo-application/compare/boot-3.5..opentelemetry[compare]
 | 6 | Java 17 to 25 | `java-25` | link:https://github.com/ffetih/ftgo-application/compare/opentelemetry..java-25[compare]
 | 7 | Spring Boot 3.5 to 4.1 | `boot-4.1` | link:https://github.com/ffetih/ftgo-application/compare/java-25..boot-4.1[compare]
-| 8 | Kafka without ZooKeeper | next |
+| 8 | Kafka without ZooKeeper | `kafka-kraft` | link:https://github.com/ffetih/ftgo-application/compare/boot-4.1..kafka-kraft[compare]
 |===
 
 After the upgrade the application gets new parts, again one at a time:

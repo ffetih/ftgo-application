@@ -17,7 +17,7 @@ The application and its design are his work. The modernization is mine.
 | 5 | xref:opentelemetry.adoc[OpenTelemetry and Jaeger] | `opentelemetry` | link:{repo}/compare/boot-3.5..opentelemetry[compare]
 | 6 | xref:java-25.adoc[Java 17 to 25] | `java-25` | link:{repo}/compare/opentelemetry..java-25[compare]
 | 7 | xref:boot-4.1.adoc[Spring Boot 3.5 to 4.1] | `boot-4.1` | link:{repo}/compare/java-25..boot-4.1[compare]
-| 8 | Kafka without ZooKeeper | next |
+| 8 | xref:kafka-kraft.adoc[Kafka without ZooKeeper] | `kafka-kraft` | link:{repo}/compare/boot-4.1..kafka-kraft[compare]
 |===
 
 == What comes next
