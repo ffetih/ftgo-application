@@ -2,9 +2,9 @@ package net.chrisrichardson.ftgo.orderservice.web;
 
 
 
-import brave.Span;
-import brave.Tracer;
-import org.springframework.cloud.sleuth.autoconfig.instrument.web.SleuthWebProperties;
+import io.micrometer.tracing.Span;
+import io.micrometer.tracing.Tracer;
+import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.GenericFilterBean;
@@ -17,7 +17,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @Component
-@Order(SleuthWebProperties.TRACING_FILTER_ORDER + 1)
+// Spring Boot starts the trace in a filter with order HIGHEST_PRECEDENCE + 1
+@Order(Ordered.HIGHEST_PRECEDENCE + 2)
 class TraceIdResponseFilter extends GenericFilterBean {
 
   private final Tracer tracer;
@@ -32,7 +33,7 @@ class TraceIdResponseFilter extends GenericFilterBean {
     if (currentSpan != null) {
       ((HttpServletResponse) response)
               .addHeader("ZIPKIN-TRACE-ID",
-                      currentSpan.context().traceIdString());
+                      currentSpan.context().traceId());
     }
     chain.doFilter(request, response);
   }

@@ -1,7 +1,7 @@
 package net.chrisrichardson.ftgo.testutil.jsonschema;
 
 import io.eventuate.common.json.mapper.JSonMapper;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.everit.json.schema.Schema;
 import org.everit.json.schema.ValidationException;
 import org.everit.json.schema.loader.SchemaClient;

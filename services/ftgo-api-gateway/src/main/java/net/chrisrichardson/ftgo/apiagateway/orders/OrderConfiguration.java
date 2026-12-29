@@ -43,8 +43,9 @@ public class OrderConfiguration {
   }
 
   @Bean
-  public WebClient webClient() {
-    return WebClient.create();
+  public WebClient webClient(WebClient.Builder builder) {
+    // the builder from Spring Boot adds the trace headers, WebClient.create() does not
+    return builder.build();
   }
 
 }

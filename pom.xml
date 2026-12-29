@@ -17,14 +17,13 @@
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <spring-boot.version>2.7.18</spring-boot.version>
-    <spring-cloud.version>2021.0.9</spring-cloud.version>
-    <spring-cloud-contract.version>3.1.9</spring-cloud-contract.version>
-    <eventuate-platform.version>2023.1.RELEASE</eventuate-platform.version>
-    <eventuate-common.version>0.18.0.RELEASE</eventuate-common.version>
-    <springdoc.version>1.8.0</springdoc.version>
-    <!-- the version springdoc 1.8.0 was built with -->
-    <swagger-core.version>2.2.20</swagger-core.version>
+    <spring-boot.version>3.5.16</spring-boot.version>
+    <spring-cloud.version>2025.0.3</spring-cloud.version>
+    <spring-cloud-contract.version>4.3.4</spring-cloud-contract.version>
+    <eventuate-platform.version>2026.0.RELEASE</eventuate-platform.version>
+    <springdoc.version>2.10.3</springdoc.version>
+    <!-- the version springdoc 2.10.3 was built with -->
+    <swagger-core.version>2.2.56</swagger-core.version>
     <aws-sdk.version>1.11.415</aws-sdk.version>
 
     <!-- integration tests need MySQL, Kafka and DynamoDB: mvn verify -DskipITs=false -->
@@ -76,9 +75,19 @@
         <version>${swagger-core.version}</version>
       </dependency>
       <dependency>
-        <groupId>io.eventuate.common</groupId>
-        <artifactId>eventuate-common-json-mapper</artifactId>
-        <version>${eventuate-common.version}</version>
+        <groupId>io.swagger.core.v3</groupId>
+        <artifactId>swagger-core-jakarta</artifactId>
+        <version>${swagger-core.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.swagger.core.v3</groupId>
+        <artifactId>swagger-models-jakarta</artifactId>
+        <version>${swagger-core.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.swagger.core.v3</groupId>
+        <artifactId>swagger-annotations-jakarta</artifactId>
+        <version>${swagger-core.version}</version>
       </dependency>
       <dependency>
         <groupId>org.springframework.boot</groupId>

@@ -99,6 +99,10 @@
           <generateSupportingFiles>false</generateSupportingFiles>
           <generateModelTests>false</generateModelTests>
           <generateModelDocumentation>false</generateModelDocumentation>
+          <configOptions>
+            <!-- without this the generated classes need the old javax.annotation.Generated -->
+            <hideGenerationTimestamp>true</hideGenerationTimestamp>
+          </configOptions>
         </configuration>
         <executions>
           <execution>

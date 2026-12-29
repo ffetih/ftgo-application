@@ -3,14 +3,12 @@ package net.chrisrichardson.ftgo.orderservice.messaging;
 import net.chrisrichardson.ftgo.common.Money;
 import net.chrisrichardson.ftgo.restaurantservice.events.Address;
 import net.chrisrichardson.ftgo.restaurantservice.events.MenuItem;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class RestaurantEventMapper {
 
-  @NotNull
   public static List<MenuItem> fromMenuItems(List<net.chrisrichardson.ftgo.orderservice.domain.MenuItem> menuItems) {
     return menuItems.stream().map(mi -> new MenuItem().withId(mi.getId()).withName(mi.getName()).withPrice(mi.getPrice().asString())).collect(Collectors.toList());
   }

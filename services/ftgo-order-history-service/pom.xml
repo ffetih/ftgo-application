@@ -37,12 +37,12 @@
       </exclusions>
     </dependency>
     <dependency>
-      <groupId>org.springframework.cloud</groupId>
-      <artifactId>spring-cloud-starter-sleuth</artifactId>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-tracing-bridge-brave</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.springframework.cloud</groupId>
-      <artifactId>spring-cloud-sleuth-zipkin</artifactId>
+      <groupId>io.zipkin.reporter2</groupId>
+      <artifactId>zipkin-reporter-brave</artifactId>
     </dependency>
     <dependency>
       <groupId>io.eventuate.tram.core</groupId>
@@ -63,11 +63,6 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>javax.el</groupId>
-      <artifactId>javax.el-api</artifactId>
-      <version>2.2.5</version>
     </dependency>
     <dependency>
       <groupId>org.apache.kafka</groupId>
@@ -96,7 +91,7 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>io.eventuate.tram.core</groupId>
+      <groupId>io.eventuate.tram.testingsupport.springcloudcontract</groupId>
       <artifactId>eventuate-tram-spring-testing-support-cloud-contract</artifactId>
       <scope>test</scope>
     </dependency>

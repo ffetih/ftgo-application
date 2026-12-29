@@ -11,7 +11,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.web.server.LocalServerPort;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.cloud.contract.wiremock.AutoConfigureWireMock;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -61,7 +61,7 @@ public class ApiGatewayIntegrationTest {
 
         ResponseEntity<String> z = client
                 .post()
-                .body(BodyInserters.fromObject("{}"))
+                .body(BodyInserters.fromValue("{}"))
                 .exchange()
                 .flatMap(r -> r.toEntity(String.class))
                 .block();

@@ -12,7 +12,7 @@
   <properties>
     <cucumber.version>7.34.9</cucumber.version>
     <maven.compiler.parameters>true</maven.compiler.parameters>
-    <grpc.version>1.60.0</grpc.version>
+    <grpc.version>1.82.4</grpc.version>
     <protoc.version>3.20.1</protoc.version>
     <integration.tests>**/contract/**/*Test.java,**/*JpaTest.java,**/*IntegrationTest.java</integration.tests>
   </properties>
@@ -69,12 +69,12 @@
       <version>${project.version}</version>
     </dependency>
     <dependency>
-      <groupId>org.springframework.cloud</groupId>
-      <artifactId>spring-cloud-starter-sleuth</artifactId>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-tracing-bridge-brave</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.springframework.cloud</groupId>
-      <artifactId>spring-cloud-sleuth-zipkin</artifactId>
+      <groupId>io.zipkin.reporter2</groupId>
+      <artifactId>zipkin-reporter-brave</artifactId>
     </dependency>
     <dependency>
       <groupId>io.eventuate.tram.core</groupId>
@@ -117,11 +117,6 @@
       <artifactId>micrometer-registry-prometheus</artifactId>
     </dependency>
     <dependency>
-      <groupId>javax.el</groupId>
-      <artifactId>javax.el-api</artifactId>
-      <version>2.2.5</version>
-    </dependency>
-    <dependency>
       <groupId>io.grpc</groupId>
       <artifactId>grpc-netty</artifactId>
       <version>${grpc.version}</version>
@@ -159,16 +154,6 @@
     <dependency>
       <groupId>io.netty</groupId>
       <artifactId>netty-resolver</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.microservices.tools.canvas</groupId>
-      <artifactId>microservice-canvas-springmvc</artifactId>
-      <version>0.11.0.RELEASE</version>
-    </dependency>
-    <dependency>
-      <groupId>io.microservices.tools.canvas</groupId>
-      <artifactId>microservice-canvas-extractor-tram-sagas</artifactId>
-      <version>0.11.0.RELEASE</version>
     </dependency>
     <dependency>
       <groupId>org.apache.kafka</groupId>
@@ -212,7 +197,7 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>io.eventuate.tram.core</groupId>
+      <groupId>io.eventuate.tram.testingsupport.springcloudcontract</groupId>
       <artifactId>eventuate-tram-spring-testing-support-cloud-contract</artifactId>
       <scope>test</scope>
     </dependency>
@@ -259,11 +244,6 @@
     <dependency>
       <groupId>org.hamcrest</groupId>
       <artifactId>hamcrest</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>io.eventuate.tram.sagas</groupId>
-      <artifactId>eventuate-tram-sagas-spring-testing-support-cloud-contract</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
