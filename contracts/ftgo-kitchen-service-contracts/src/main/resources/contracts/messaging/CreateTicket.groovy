@@ -1,6 +1,7 @@
 package contracts.messaging;
 
 org.springframework.cloud.contract.spec.Contract.make {
+    name 'createTicket'
     label 'createTicket'
     input {
         messageFrom('kitchenService')

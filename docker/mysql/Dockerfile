@@ -5,11 +5,13 @@ ARG EVENTUATE_SAGA_VERSION
 
 COPY compile-schema-per-service.sh /docker-entrypoint-initdb.d/4.compile-schema-per-service.sh
 
-ADD https://raw.githubusercontent.com/eventuate-foundation/eventuate-common/$EVENTUATE_COMMON_VERSION/mysql/1.initialize-database.sql /docker-entrypoint-initdb.d/template1
-ADD https://raw.githubusercontent.com/eventuate-foundation/eventuate-common/$EVENTUATE_COMMON_VERSION/mysql/2.initialize-database.sql /docker-entrypoint-initdb.d/template2
-ADD https://raw.githubusercontent.com/eventuate-tram/eventuate-tram-sagas/$EVENTUATE_SAGA_VERSION/mysql/tram-saga-schema.sql /docker-entrypoint-initdb.d/template3
+ADD https://raw.githubusercontent.com/eventuate-foundation/eventuate-common/$EVENTUATE_COMMON_VERSION/mysql/2.initialize-database.sql /docker-entrypoint-initdb.d/template1
+ADD https://raw.githubusercontent.com/eventuate-foundation/eventuate-common/$EVENTUATE_COMMON_VERSION/mysql/3.create-message-table.sql /docker-entrypoint-initdb.d/template2
+ADD https://raw.githubusercontent.com/eventuate-foundation/eventuate-common/$EVENTUATE_COMMON_VERSION/mysql/3.initialize-database.sql /docker-entrypoint-initdb.d/template3
+ADD https://raw.githubusercontent.com/eventuate-tram/eventuate-tram-sagas/$EVENTUATE_SAGA_VERSION/mysql/tram-saga-schema.sql /docker-entrypoint-initdb.d/template4
 
-RUN cat /docker-entrypoint-initdb.d/template? | sed -e 's/eventuate.offset_store/offset_store/' -e /eventuate/d > /docker-entrypoint-initdb.d/template
+# keep only the tables: compile-schema-per-service.sh creates one database per service
+RUN cat /docker-entrypoint-initdb.d/template? | sed -e '/EVENTUATE_DATABASE/d' -e 's/${EVENTUATE_OUTBOX_SUFFIX}//g' -e /eventuate/d > /docker-entrypoint-initdb.d/template
 
 RUN touch /docker-entrypoint-initdb.d/5.schema-per-service.sql
 RUN chown mysql -R /docker-entrypoint-initdb.d

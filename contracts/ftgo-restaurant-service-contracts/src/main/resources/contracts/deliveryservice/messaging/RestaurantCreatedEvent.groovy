@@ -1,6 +1,7 @@
 package contracts.deliveryservice.messaging;
 
 org.springframework.cloud.contract.spec.Contract.make {
+    name 'restaurantCreatedEvent'
     label 'restaurantCreatedEvent'
     input {
         triggeredBy('restaurantCreated()')

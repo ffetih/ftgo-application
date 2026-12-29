@@ -1,6 +1,7 @@
 package contracts.messaging;
 
 org.springframework.cloud.contract.spec.Contract.make {
+    name 'confirmCreateTicket'
     label 'confirmCreateTicket'
     input {
         messageFrom('kitchenService')

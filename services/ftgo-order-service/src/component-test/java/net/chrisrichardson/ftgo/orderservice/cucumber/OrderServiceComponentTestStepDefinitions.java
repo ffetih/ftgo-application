@@ -5,6 +5,7 @@ import cucumber.api.java.en.And;
 import cucumber.api.java.en.Given;
 import cucumber.api.java.en.Then;
 import cucumber.api.java.en.When;
+import io.eventuate.tram.spring.commands.consumer.TramCommandReplyProducerConfiguration;
 import io.eventuate.tram.spring.jdbckafka.TramJdbcKafkaConfiguration;
 import io.eventuate.tram.events.publisher.DomainEventPublisher;
 import io.eventuate.tram.messaging.consumer.MessageConsumer;
@@ -68,7 +69,8 @@ public class OrderServiceComponentTestStepDefinitions {
 
   @Configuration
   @EnableAutoConfiguration
-  @Import({TramJdbcKafkaConfiguration.class, SagaParticipantStubManagerConfiguration.class})
+  @Import({TramJdbcKafkaConfiguration.class, SagaParticipantStubManagerConfiguration.class,
+          TramCommandReplyProducerConfiguration.class}) // the stub manager needs it but does not import it
   @EnableJpaRepositories(basePackageClasses = RestaurantRepository.class) // Need to verify that the restaurant has been created. Replace with verifyRestaurantCreatedInOrderService
   @EntityScan(basePackageClasses = Order.class)
   public static class TestConfiguration {
