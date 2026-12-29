@@ -1,0 +1,93 @@
+= Step 9: Spring Security and Keycloak
+
+Tag: `keycloak`. link:{repo}/compare/kafka-kraft..keycloak[Compare the code]
+
+Until now anyone could read, change and cancel the orders of any customer. The upgrade steps did not touch that,
+because they had to keep the behaviour. This step changes it on purpose, so it comes with new tests: 82 instead of 72.
+
+[cols="3,1,1,1",options="header"]
+|===
+| `GET /orders/1`, an order of Alice | Before | Only a login | Now
+| nobody (no token) | 200 | 401 | 401
+| Bob (his own token) | - | *200* | *403*
+| Alice | - | 200 | 200
+|===
+
+The middle column is the interesting one. Many systems stop there.
+
+== Two different questions
+
+* *Who are you?* Authentication. Without a good answer: *401*.
+* *Is this yours?* Authorization. If it is not: *403*.
+
+A login answers only the first one. The missing second one is called Broken Object Level Authorization, number 1 in the
+https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/[OWASP API Security Top 10].
+
+== One commit per question
+
+[arabic]
+. *Keycloak with a test realm.* Nothing uses it yet.
+. *The gateway asks for a token.* It checks the signature, the issuer and the expiry date.
+. *Every service asks for a token.* Otherwise `localhost:8082` is a back door around the gateway.
+The rules are in one module, `common-security`. It is an auto-configuration: a service that has it on the classpath is
+closed, nobody has to remember an `@Import`.
+. *Only the owner.* Every request is compared with the owner of the order.
+
+== Who owns an order?
+
+An order knows its consumer, but nobody knew which user a consumer belongs to. Now `consumer-service` stores the user id
+when a consumer is created. The other services get a copy with an event:
+
+....
+POST /consumers (Alice) --> consumer-service: consumer 1 belongs to "6dcd..."
+                                  |
+                                  +-- ConsumerCreated, over Kafka --+--> order-service
+                                                                    +--> order-history-service
+....
+
+They could also ask `consumer-service` for every request. Then nobody could read an order while that service is down.
+The application already had the same pattern: `order-service` has a copy of the restaurants.
+
+The price is a short delay. An order that comes right after its consumer was created can get a 403 until the event
+has arrived. An unknown owner means no access, never access for everybody.
+
+The user id is `sub` in the token. The name and the email of a user can change, `sub` does not.
+Only standard fields of the token are used, so another OpenID Connect provider works too.
+
+== The address problem
+
+....
+the tests (laptop)   --> localhost:8190    get a token
+the services (Docker) --> keycloak:8080     get the keys to check it
+....
+
+The token contains one issuer, and every service compares it letter by letter. But inside a container `localhost` is the
+container itself. Two settings of Keycloak solve this:
+
+* `KC_HOSTNAME` puts `http://localhost:8190` in every token, no matter who asks.
+* `KC_HOSTNAME_BACKCHANNEL_DYNAMIC` allows the services to get the keys from `keycloak:8080`.
+
+The services then need both addresses: `issuer-uri` to compare, `jwk-set-uri` to get the keys.
+
+== What went wrong on the way
+
+* *A script that hid the error.* Another project used the port of Keycloak. `docker compose up` stopped with an error, but
+`scripts/up.sh` sent the output to `/dev/null` and waited for services that would never start. It now stops and shows it.
+* *403 became 500.* For one order (`GET /orders/1`) the gateway calls the services itself. It knew 200 and 404, and every other
+answer was an error. We found it by reading the code, and there is a test for it now.
+* *The gateway did not send the token.* Its routes forward all headers, but its own `WebClient` does not.
+`ServerBearerExchangeFilterFunction` adds the token.
+
+== Known limits
+
+* *No roles yet.* Every user with a token can still act as a restaurant, a courier or the accounting.
+Ownership does not help there, the services need roles.
+* *gRPC is not protected.* `order-service` also has a gRPC server. Its port is not published, but it is open inside the
+Docker network.
+* *The test realm is only for tests.* It has known passwords and no HTTPS, and it hands out a token for a user name and
+a password. A real application sends the user to a login page.
+
+== Result
+
+82 tests: the 72 from before, none missing, and 10 new ones. In the most important one Bob tries 8 ways to see or to
+change the order of Alice. He gets 403 eight times, and the order is still the same.

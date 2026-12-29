@@ -20,4 +20,11 @@ When the services are running:
 | http://localhost:8087 | API gateway
 | http://localhost:8082/swagger-ui/index.html | Swagger UI of the order service
 | http://localhost:16686 | Jaeger
+| http://localhost:8190 | Keycloak, `admin` / `admin`
 |===
+
+Every request needs a token. The test realm has two users, `alice` and `bob`:
+
+----
+curl -H "Authorization: Bearer $(scripts/token.sh alice)" http://localhost:8087/orders/1
+----

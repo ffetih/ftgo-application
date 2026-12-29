@@ -17,16 +17,17 @@ The application and its design are his work. The modernization is mine.
 | 6 | Java 17 to 25 | `java-25` | link:https://github.com/ffetih/ftgo-application/compare/opentelemetry..java-25[compare]
 | 7 | Spring Boot 3.5 to 4.1 | `boot-4.1` | link:https://github.com/ffetih/ftgo-application/compare/java-25..boot-4.1[compare]
 | 8 | Kafka without ZooKeeper | `kafka-kraft` | link:https://github.com/ffetih/ftgo-application/compare/boot-4.1..kafka-kraft[compare]
+| 9 | Spring Security and Keycloak | `keycloak` | link:https://github.com/ffetih/ftgo-application/compare/kafka-kraft..keycloak[compare]
 |===
 
 After the upgrade the application gets new parts, again one at a time:
 
-* *Spring Security and Keycloak:* today anyone can read the orders of any customer.
 * *Spring Modulith:* check the module boundaries inside a service with a test.
 * *Argo CD:* deploy to Kubernetes from Git.
 
 *How I know that it still works:* one script runs the same 72 tests after every step and compares them by name with
 the baseline: unit, integration, contract, component and end-to-end tests, with real MySQL, Kafka and DynamoDB.
+Step 9 adds a login on purpose, so it brings 10 new tests.
 A step is done only when no test is missing or broken and all 8 services are healthy.
 
 ----

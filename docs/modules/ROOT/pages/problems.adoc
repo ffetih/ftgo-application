@@ -10,5 +10,6 @@ Fixed in step 5.
 . *`consumer-service` has no Zipkin address* in `docker-compose.yml`, so its traces are lost. Fixed in step 5:
 all 8 services send traces.
 . *No authentication.* Anyone can read the orders of any customer by sending a `consumerId`.
+Fixed in xref:keycloak.adoc[step 9].
 . *`kubernetes-deploy-all.sh` reads `cdc-services/`, but the folder is `cdc-service/`.*
 The CDC service is not deployed, so sagas would never move forward.

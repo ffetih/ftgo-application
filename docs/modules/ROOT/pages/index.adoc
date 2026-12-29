@@ -18,13 +18,13 @@ The application and its design are his work. The modernization is mine.
 | 6 | xref:java-25.adoc[Java 17 to 25] | `java-25` | link:{repo}/compare/opentelemetry..java-25[compare]
 | 7 | xref:boot-4.1.adoc[Spring Boot 3.5 to 4.1] | `boot-4.1` | link:{repo}/compare/java-25..boot-4.1[compare]
 | 8 | xref:kafka-kraft.adoc[Kafka without ZooKeeper] | `kafka-kraft` | link:{repo}/compare/boot-4.1..kafka-kraft[compare]
+| 9 | xref:keycloak.adoc[Spring Security and Keycloak] | `keycloak` | link:{repo}/compare/kafka-kraft..keycloak[compare]
 |===
 
 == What comes next
 
 After the upgrade the application gets new parts, again one at a time:
 
-* *Spring Security and Keycloak:* today anyone can read the orders of any customer.
 * *Spring Modulith:* check the module boundaries inside a service with a test.
 * *Argo CD:* deploy to Kubernetes from Git.
 
@@ -32,6 +32,7 @@ After the upgrade the application gets new parts, again one at a time:
 
 One thing changes per step. After each step the same 72 tests run again and are compared by name with the baseline:
 unit, integration, contract, component and end-to-end tests, with real MySQL, Kafka and DynamoDB.
+Step 9 adds a login on purpose, so it brings 10 new tests.
 A step is done only when no test is missing or broken and all 8 services are healthy.
 
 == What I would tell another team
