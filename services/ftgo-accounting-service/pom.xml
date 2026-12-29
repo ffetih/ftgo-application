@@ -24,6 +24,11 @@
       <artifactId>common-swagger</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <dependency>
+      <groupId>net.chrisrichardson.ftgo</groupId>
+      <artifactId>common-security</artifactId>
+      <version>${project.version}</version>
+    </dependency>
     <!-- switches tracing on, since Spring Boot 4 the libraries alone are not enough -->
     <dependency>
       <groupId>org.springframework.boot</groupId>

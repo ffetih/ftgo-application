@@ -38,6 +38,7 @@ public class DeliveryServiceOutOfProcessComponentTest {
 
   private String host = FtgoTestUtil.getDockerHostIp();
   private int port = 8089;
+  private final String token = FtgoTestUtil.getToken("alice");
   private long restaurantId;
   private long orderId;
 
@@ -83,6 +84,7 @@ public class DeliveryServiceOutOfProcessComponentTest {
 
     eventually(() -> {
       String state = given().
+              header("Authorization", "Bearer " + token).
               when().
               get(baseUrl(port, "deliveries", Long.toString(orderId))).
               then().

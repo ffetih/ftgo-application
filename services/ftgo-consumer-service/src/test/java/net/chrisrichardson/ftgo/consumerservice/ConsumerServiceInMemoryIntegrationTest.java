@@ -21,6 +21,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 
 import java.util.Collections;
 
@@ -43,6 +45,12 @@ public class ConsumerServiceInMemoryIntegrationTest {
   @EnableAutoConfiguration
   public static class TestConfiguration {
 
+    // Plays the role of Keycloak
+    @Bean
+    public JwtDecoder jwtDecoder() {
+      return token -> Jwt.withTokenValue(token).header("alg", "none").subject("alice").build();
+    }
+
     @Bean
     public TestMessageConsumerFactory testMessageConsumerFactory() {
       return new TestMessageConsumerFactory();
@@ -61,12 +69,24 @@ public class ConsumerServiceInMemoryIntegrationTest {
   private TestMessageConsumerFactory testMessageConsumerFactory;
 
   @Test
+  public void shouldRejectRequestWithoutToken() {
+    given().
+            body("{}").
+            contentType("application/json").
+            when().
+            post(baseUrl("/consumers")).
+            then().
+            statusCode(401);
+  }
+
+  @Test
   public void shouldCreateConsumer() {
 
     String postUrl = baseUrl("/consumers");
 
     Integer consumerId =
             given().
+            header("Authorization", "Bearer test").
             body(new CreateConsumerRequest(new PersonName("John", "Doe"))).
             contentType("application/json").
             when().

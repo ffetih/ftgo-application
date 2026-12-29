@@ -22,6 +22,11 @@
     </dependency>
     <dependency>
       <groupId>net.chrisrichardson.ftgo</groupId>
+      <artifactId>common-security</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.chrisrichardson.ftgo</groupId>
       <artifactId>ftgo-consumer-service-api</artifactId>
       <version>${project.version}</version>
     </dependency>

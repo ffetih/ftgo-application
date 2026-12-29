@@ -19,6 +19,7 @@ import org.wiremock.spring.EnableWireMock;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
@@ -126,7 +127,8 @@ public class ApiGatewayIntegrationTest {
         assertEquals(HttpStatus.OK, z.getStatusCode());
         assertEquals(expectedOrderDetails, z.getBody(), body);
 
-        verify(getRequestedFor(urlMatching(expectedPath)));
+        verify(getRequestedFor(urlMatching(expectedPath))
+                .withHeader("Authorization", equalTo("Bearer " + ApiGatewayIntegrationTestConfiguration.VALID_TOKEN)));
 
     }
 

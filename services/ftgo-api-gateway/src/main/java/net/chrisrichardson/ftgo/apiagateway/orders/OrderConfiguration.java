@@ -9,6 +9,7 @@ import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.oauth2.server.resource.web.reactive.function.client.ServerBearerExchangeFilterFunction;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
@@ -45,7 +46,10 @@ public class OrderConfiguration {
   @Bean
   public WebClient webClient(WebClient.Builder builder) {
     // the builder from Spring Boot adds the trace headers, WebClient.create() does not
-    return builder.build();
+    return builder
+            // the routes forward the token by themselves, a WebClient does not
+            .filter(new ServerBearerExchangeFilterFunction())
+            .build();
   }
 
 }

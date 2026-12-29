@@ -12,6 +12,7 @@
   <modules>
     <module>ftgo-common</module>
     <module>ftgo-common-jpa</module>
+    <module>common-security</module>
     <module>common-swagger</module>
     <module>ftgo-test-util</module>
     <module>ftgo-test-util-json-schema</module>

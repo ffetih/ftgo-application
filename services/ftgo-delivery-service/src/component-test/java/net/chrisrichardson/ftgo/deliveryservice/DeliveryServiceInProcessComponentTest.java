@@ -18,8 +18,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 
 import java.util.Collections;
 
@@ -43,6 +46,12 @@ public class DeliveryServiceInProcessComponentTest {
           EventuateTransactionTemplateConfiguration.class
   })
   public static class Config {
+
+    // Plays the role of Keycloak
+    @Bean
+    public JwtDecoder jwtDecoder() {
+      return token -> Jwt.withTokenValue(token).header("alg", "none").subject("alice").build();
+    }
   }
 
   @LocalServerPort
@@ -96,6 +105,7 @@ public class DeliveryServiceInProcessComponentTest {
   private void assertDeliveryCreated() {
 
     String state = given().
+            header("Authorization", "Bearer test").
             when().
             get(baseUrl(port, "deliveries", Long.toString(orderId))).
             then().

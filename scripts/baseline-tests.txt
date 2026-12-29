@@ -14,6 +14,7 @@ net.chrisrichardson.ftgo.common.MoneyTest.shouldCompare
 net.chrisrichardson.ftgo.common.MoneyTest.shouldMultiply
 net.chrisrichardson.ftgo.common.MoneyTest.shouldReturnAsString
 net.chrisrichardson.ftgo.consumerservice.ConsumerServiceInMemoryIntegrationTest.shouldCreateConsumer
+net.chrisrichardson.ftgo.consumerservice.ConsumerServiceInMemoryIntegrationTest.shouldRejectRequestWithoutToken
 net.chrisrichardson.ftgo.consumerservice.api.ValidateOrderByConsumerTest.shouldDeserialize
 net.chrisrichardson.ftgo.consumerservice.web.ConsumerControllerTest.shouldGetConsumer
 net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb.OrderHistoryDaoDynamoDbTest.shouldCancel
@@ -39,6 +40,7 @@ net.chrisrichardson.ftgo.deliveryservice.domain.DeliveryServiceTest.shouldSchedu
 net.chrisrichardson.ftgo.deliveryservice.domain.RestaurantJpaTest.shouldSaveAndLoad
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldCreateReviseAndCancelOrder
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldDeliverOrder
+net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldRejectRequestThatSkipsTheGateway
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldRejectRequestWithoutToken
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.testSwaggerUiUrls
 net.chrisrichardson.ftgo.kitchenservice.contract.MessagingTest.validate_confirmCreateTicket

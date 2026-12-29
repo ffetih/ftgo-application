@@ -112,6 +112,8 @@ services:
     environment:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/ftgo/protocol/openid-connect/certs
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_consumer_service
       SPRING_DATASOURCE_USERNAME: ftgo_consumer_service_user
       SPRING_DATASOURCE_PASSWORD: ftgo_consumer_service_password
@@ -135,6 +137,8 @@ services:
     environment:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/ftgo/protocol/openid-connect/certs
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_order_service
       SPRING_DATASOURCE_USERNAME: ftgo_order_service_user
       SPRING_DATASOURCE_PASSWORD: ftgo_order_service_password
@@ -157,6 +161,8 @@ services:
       environment:
         MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
         MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+        SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
+        SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/ftgo/protocol/openid-connect/certs
         SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_kitchen_service
         SPRING_DATASOURCE_USERNAME: ftgo_kitchen_service_user
         SPRING_DATASOURCE_PASSWORD: ftgo_kitchen_service_password
@@ -179,6 +185,8 @@ services:
       environment:
         MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
         MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+        SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
+        SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/ftgo/protocol/openid-connect/certs
         SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_restaurant_service
         SPRING_DATASOURCE_USERNAME: ftgo_restaurant_service_user
         SPRING_DATASOURCE_PASSWORD: ftgo_restaurant_service_password
@@ -201,6 +209,8 @@ services:
         environment:
           MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
           MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+          SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
+          SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/ftgo/protocol/openid-connect/certs
           SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_accounting_service
           SPRING_DATASOURCE_USERNAME: ftgo_accounting_service_user
           SPRING_DATASOURCE_PASSWORD: ftgo_accounting_service_password
@@ -224,6 +234,8 @@ services:
     environment:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/ftgo/protocol/openid-connect/certs
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql/ftgo_delivery_service
       SPRING_DATASOURCE_USERNAME: ftgo_delivery_service_user
       SPRING_DATASOURCE_PASSWORD: ftgo_delivery_service_password
@@ -247,6 +259,8 @@ services:
     environment:
       MANAGEMENT_TRACING_SAMPLING_PROBABILITY: 1
       MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/ftgo/protocol/openid-connect/certs
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-idkey}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-access_key}

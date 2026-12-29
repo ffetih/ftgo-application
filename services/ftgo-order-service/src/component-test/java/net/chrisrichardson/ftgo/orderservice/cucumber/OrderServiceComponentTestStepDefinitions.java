@@ -63,6 +63,7 @@ public class OrderServiceComponentTestStepDefinitions {
   }
 
   private int port = 8082;
+  private final String token = FtgoTestUtil.getToken("alice");
   private String host = FtgoTestUtil.getDockerHostIp();
 
   protected String baseUrl(String path) {
@@ -156,6 +157,7 @@ public class OrderServiceComponentTestStepDefinitions {
   public void placeOrder() {
 
     response = given().
+            header("Authorization", "Bearer " + token).
             body(new CreateOrderRequest(consumerId,
                     RestaurantMother.AJANTA_ID, OrderDetailsMother.DELIVERY_ADDRESS, OrderDetailsMother.DELIVERY_TIME, Collections.singletonList(
                             new CreateOrderRequest.LineItem(RestaurantMother.CHICKEN_VINDALOO_MENU_ITEM_ID,
@@ -185,6 +187,7 @@ public class OrderServiceComponentTestStepDefinitions {
 
     eventually(() -> {
       String state = given().
+              header("Authorization", "Bearer " + token).
               when().
               get(baseUrl("/orders/" + orderId)).
               then().

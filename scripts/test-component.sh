@@ -9,10 +9,11 @@ dc down >/dev/null 2>&1
 # every build gives the jar the same date (1980), Docker then misses a change of the same size
 touch services/*/target/*.jar
 dc build $s > logs/compose-build.log 2>&1 || { echo "image build failed, see logs/compose-build.log"; exit 1; }
-dc up -d mysql kafka >/dev/null 2>&1
+dc up -d mysql kafka keycloak >/dev/null 2>&1
 wait_for_mysql || exit 1
 dc up -d $s >/dev/null 2>&1
 echo "$s health=$(wait_for_health $port)"
+wait_for_url http://localhost:8190/realms/ftgo >/dev/null
 mvn -B -pl :$s -am verify -DskipComponentTests=false > logs/component-$1.log 2>&1; rc=$?
 echo "component $1: mvn=$rc"
 exit $rc

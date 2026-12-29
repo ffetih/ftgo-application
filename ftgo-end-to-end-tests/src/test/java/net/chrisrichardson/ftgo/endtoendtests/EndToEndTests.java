@@ -129,31 +129,28 @@ public class EndToEndTests {
 
     // from here on every request has the token
     RestAssured.requestSpecification = new RequestSpecBuilder()
-            .addHeader("Authorization", "Bearer " + getToken("alice"))
+            .addHeader("Authorization", "Bearer " + FtgoTestUtil.getToken("alice"))
             .build();
 
   }
 
-  private static String getToken(String user) {
-    return given().
-            formParam("grant_type", "password").
-            formParam("client_id", "ftgo-tests").
-            formParam("username", user).
-            formParam("password", user).
-            when().
-            post("http://localhost:8190/realms/ftgo/protocol/openid-connect/token").
-            then().
-            statusCode(200).
-            extract().
-            path("access_token");
+  @Test
+  public void shouldRejectRequestWithoutToken() throws Exception {
+    assertEquals(401, getStatusWithoutToken(orderHistoryBaseUrl() + "?consumerId=1"));
   }
 
   @Test
-  public void shouldRejectRequestWithoutToken() throws Exception {
+  public void shouldRejectRequestThatSkipsTheGateway() throws Exception {
+    for (int port : new int[]{consumerPort, orderPort, kitchenPort, restaurantsPort, accountingPort, 8086, deliveryServicePort}) {
+      assertEquals(401, getStatusWithoutToken(baseUrl(port, "orders", "1")), "port " + port);
+    }
+  }
+
+  private int getStatusWithoutToken(String url) throws Exception {
     // not REST Assured, because that would send the token
     try (HttpClient client = HttpClient.newHttpClient()) {
-      HttpRequest request = HttpRequest.newBuilder(URI.create(orderHistoryBaseUrl() + "?consumerId=1")).build();
-      assertEquals(401, client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode());
+      HttpRequest request = HttpRequest.newBuilder(URI.create(url)).build();
+      return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
     }
   }
 
