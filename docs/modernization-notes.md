@@ -8,7 +8,7 @@ One thing changes per step. After each step `scripts/test-all.sh` must run the s
 | 1. Gradle to Maven | done | `maven-only` |
 | 2. Spring Boot 2.2 to 2.7, still Java 8 | done | `boot-2.7` |
 | 3. Java 8 to 17 | done | `java-17` |
-| 4. Spring Boot 3, `javax` to `jakarta`, Sleuth to Micrometer Tracing | in progress | |
+| 4. Spring Boot 3, `javax` to `jakarta`, Sleuth to Micrometer Tracing | done | `boot-3.5` |
 | 5. Java 25 | | |
 | 5b. Login with Keycloak | | |
 | 6. Spring Boot 4 | | |
@@ -144,7 +144,7 @@ failed. Only the Maven exit code showed the problem. The two scenarios are now p
 
 The Apache Tomcat migration tool changes our own sources, in place, before anything is compiled:
 
-    mvn -N -Pjakarta initialize
+    mvn -N -Djakarta.migrate initialize
 
 Result: 78 imports in 29 files, in a commit of their own, so the manual changes stay easy to review.
 
@@ -158,7 +158,8 @@ Result: 78 imports in 29 files, in a commit of their own, so the manual changes 
 The jakarta API alone is not enough. With Boot 2.7 the code would compile, but Hibernate 5 looks for
 `javax.persistence` and would not see the entities. The imports and Spring Boot must change together.
 
-The profile is temporary and will be removed at the end of this step.
+The profile is off by default and prints a warning when it runs. It stays as a reference, and for old code that is
+merged later.
 
 ### What broke in the main code
 
@@ -170,6 +171,9 @@ The profile is temporary and will be removed at the end of this step.
 - **HTTP status is no longer an enum,** so `switch` does not work on `ClientResponse.statusCode()`.
 - **Microservice canvas is removed until Boot 4.** Version 0.14 for Boot 3 has a branch on GitHub, but it was never
   published to Maven Central. Version 0.15 is for Boot 4. Lesson: source code on GitHub is not a release.
+- **The old AWS SDK does not work with the new Jackson.** Version 1.11 uses a class that Jackson removed, so the
+  DynamoDB client could not start. Only the integration tests found it. Upgraded to 1.12.797, the last 1.x version.
+  Next: AWS SDK 2, because 1.x is no longer supported.
 
 ### What changed in the contract tests
 
@@ -177,3 +181,19 @@ The profile is temporary and will be removed at the end of this step.
   The command is now in the `metadata` of the contract. The kitchen test sends it, the order test checks it.
 - The contracts for the accounting and consumer services were changed in the same way. No test uses them, but the
   build still reads every contract to create the stubs.
+
+### Result
+
+| Check | Result |
+|---|---|
+| Unit, integration and contract tests | 65 of 65 |
+| End-to-end tests | 3 of 3 |
+| Component tests | 2 of 2, plus 2 Cucumber scenarios |
+| Services that start and are healthy | 8 of 8 |
+
+Same 72 tests as before: none missing, none new, none broken.
+
+- **Going to 2.7 and Java 17 first paid off.** At 2.7 five services did not start. At 3.5 only one did not, because of
+  the AWS SDK. JAXB, Springfox and Cucumber were already solved.
+- **Hibernate 6 changed nothing for us.** All JPA tests passed without a change in the entities.
+- **The Eventuate database scripts are the same** in both releases, so only the image versions changed.

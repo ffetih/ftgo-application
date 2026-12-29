@@ -24,7 +24,7 @@
     <springdoc.version>2.10.3</springdoc.version>
     <!-- the version springdoc 2.10.3 was built with -->
     <swagger-core.version>2.2.56</swagger-core.version>
-    <aws-sdk.version>1.11.415</aws-sdk.version>
+    <aws-sdk.version>1.12.797</aws-sdk.version>
 
     <!-- integration tests need MySQL, Kafka and DynamoDB: mvn verify -DskipITs=false -->
     <skipITs>true</skipITs>
@@ -263,12 +263,16 @@
   <profiles>
     <!--
       Changes javax to jakarta in our own sources, in place, before anything is compiled.
-      Only the sources:         mvn -N -Pjakarta initialize
-      Sources, then the build:  mvn -Pjakarta clean verify
-      Temporary: remove it when step 4 is done.
+      Off by default. Already done in this repository, kept as a reference and for code that is merged later:
+        mvn -N -Djakarta.migrate initialize
     -->
     <profile>
       <id>jakarta</id>
+      <activation>
+        <property>
+          <name>jakarta.migrate</name>
+        </property>
+      </activation>
       <build>
         <plugins>
           <plugin>
@@ -285,6 +289,8 @@
                 </goals>
                 <configuration>
                   <target>
+                    <echo level="warning">jakarta.migrate is on: javax becomes jakarta IN PLACE in your source files.</echo>
+                    <echo level="warning">Check the result with: git diff --stat</echo>
                     <taskdef name="javax2jakarta" classname="org.apache.tomcat.jakartaee.MigrationTask"
                              classpathref="maven.plugin.classpath"/>
                     <macrodef name="migrate">

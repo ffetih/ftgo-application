@@ -18,7 +18,7 @@
     <dependency>
       <groupId>com.amazonaws</groupId>
       <artifactId>aws-java-sdk-dynamodb</artifactId>
-      <version>1.11.158</version>
+      <version>${aws-sdk.version}</version>
     </dependency>
     <dependency>
       <groupId>net.chrisrichardson.ftgo</groupId>
