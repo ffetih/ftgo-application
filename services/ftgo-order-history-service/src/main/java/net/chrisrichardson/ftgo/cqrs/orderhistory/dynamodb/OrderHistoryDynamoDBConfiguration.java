@@ -11,7 +11,7 @@ import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.OrderHistoryDao;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.actuate.health.HealthIndicator;
+import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

@@ -55,6 +55,11 @@
       <artifactId>ftgo-restaurant-service-api-spec</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- switches tracing on, since Spring Boot 4 the libraries alone are not enough -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-opentelemetry</artifactId>
+    </dependency>
     <dependency>
       <groupId>io.micrometer</groupId>
       <artifactId>micrometer-tracing-bridge-otel</artifactId>

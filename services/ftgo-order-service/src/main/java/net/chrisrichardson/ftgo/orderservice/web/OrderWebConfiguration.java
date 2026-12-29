@@ -1,7 +1,7 @@
 package net.chrisrichardson.ftgo.orderservice.web;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.eventuate.common.json.mapper.JSonMapper;
+import net.chrisrichardson.ftgo.common.CommonJsonMapperInitializer;
+import tools.jackson.databind.json.JsonMapper;
 import net.chrisrichardson.ftgo.orderservice.domain.OrderServiceWithRepositoriesConfiguration;
 import org.springframework.context.annotation.*;
 
@@ -12,8 +12,8 @@ public class OrderWebConfiguration {
 
   @Bean
   @Primary
-  public ObjectMapper objectMapper() {
-    return JSonMapper.objectMapper;
+  public JsonMapper objectMapper() { // Spring looks for a JsonMapper, not for an ObjectMapper
+    return CommonJsonMapperInitializer.registerMoneyModule();
   }
 
 }

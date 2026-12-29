@@ -1,7 +1,7 @@
 package net.chrisrichardson.ftgo.restaurantservice;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.eventuate.common.json.mapper.JSonMapper;
+import net.chrisrichardson.ftgo.common.CommonJsonMapperInitializer;
+import tools.jackson.databind.json.JsonMapper;
 import io.eventuate.tram.spring.jdbckafka.TramJdbcKafkaConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -15,8 +15,8 @@ public class RestaurantServiceMain {
 
   @Bean
   @Primary // conflicts with _halObjectMapper
-  public ObjectMapper objectMapper() {
-    return JSonMapper.objectMapper;
+  public JsonMapper objectMapper() { // Spring looks for a JsonMapper, not for an ObjectMapper
+    return CommonJsonMapperInitializer.registerMoneyModule();
   }
 
   public static void main(String[] args) {

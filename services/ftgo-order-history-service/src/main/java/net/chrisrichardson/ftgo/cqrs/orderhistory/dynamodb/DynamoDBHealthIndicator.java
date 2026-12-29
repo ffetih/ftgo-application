@@ -2,8 +2,8 @@ package net.chrisrichardson.ftgo.cqrs.orderhistory.dynamodb;
 
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.document.Table;
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthIndicator;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthIndicator;
 
 public class DynamoDBHealthIndicator implements HealthIndicator {
   private final Table table;

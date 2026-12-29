@@ -15,8 +15,8 @@ import com.amazonaws.services.dynamodbv2.document.spec.UpdateItemSpec;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.amazonaws.services.dynamodbv2.model.ReturnValue;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import net.chrisrichardson.ftgo.common.Money;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.Location;
 import net.chrisrichardson.ftgo.cqrs.orderhistory.OrderHistory;
@@ -28,8 +28,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.core.JacksonException;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.BreakIterator;
 import java.util.Collection;
@@ -229,11 +229,11 @@ public class OrderHistoryDaoDynamoDb implements OrderHistoryDao {
   }
 
   private PrimaryKey toStartingPrimaryKey(String token) {
-    ObjectMapper om = new ObjectMapper();
+    ObjectMapper om = new JsonMapper();
     Map<String, Object> map;
     try {
       map = om.readValue(token, Map.class);
-    } catch (IOException e) {
+    } catch (JacksonException e) {
       throw new RuntimeException();
     }
     PrimaryKey pk = new PrimaryKey();
@@ -254,10 +254,10 @@ public class OrderHistoryDaoDynamoDb implements OrderHistoryDao {
         map.put(entry.getKey(), value);
       }
     });
-    ObjectMapper om = new ObjectMapper();
+    ObjectMapper om = new JsonMapper();
     try {
       return om.writeValueAsString(map);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new RuntimeException();
     }
   }
