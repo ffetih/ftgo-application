@@ -6,7 +6,10 @@ receivers:
         endpoint: 0.0.0.0:4318
 
 processors:
-  batch:
+  # the Docker health check calls every service every few seconds
+  filter/health:
+    trace_conditions:
+      - IsMatch(span.name, "^http get /actuator/health")
 
 exporters:
   # prints a short summary, see it with: docker compose logs otel-collector
@@ -16,10 +19,12 @@ exporters:
     endpoint: jaeger:4317
     tls:
       insecure: true
+    sending_queue:
+      batch: {}
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [batch]
+      processors: [filter/health]
       exporters: [debug, otlp_grpc/jaeger]
