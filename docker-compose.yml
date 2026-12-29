@@ -252,7 +252,7 @@ services:
       MANAGEMENT_OTLP_TRACING_ENDPOINT: http://otel-collector:4318/v1/traces
       EVENTUATELOCAL_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       EVENTUATELOCAL_ZOOKEEPER_CONNECTION_STRING: zookeeper:2181
-      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-id_key}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-idkey}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-access_key}
       AWS_DYNAMODB_ENDPOINT_URL: http://dynamodblocal:8000
       AWS_REGION: ${AWS_REGION:-us-west-2}
@@ -300,7 +300,7 @@ services:
     restart: on-failure
     environment:
       AWS_DYNAMODB_ENDPOINT_URL: http://dynamodblocal:8000
-      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-id_key}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-idkey}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-access_key}
       AWS_REGION: ${AWS_REGION:-us-west-2}
 

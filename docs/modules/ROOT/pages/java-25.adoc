@@ -27,6 +27,27 @@ That image had only three lines, so they are now in this repository. One `docker
 Kafka, MySQL and DynamoDB run in their own containers and only talk over the network, so they do not need Java 25.
 Changing them now would hide the reason if a test failed.
 
+DynamoDB Local followed in a commit of its own, from 1.18 to 3.3. Since version 2.0 the access key id may contain only
+letters and digits, so `id_key` became `idkey`.
+
+== Green tests, but the old jar
+
+All tests passed after the DynamoDB change, but `scripts/up.sh` said `OLD-JAR` for `order-history-service`: the container
+ran the jar of the build before.
+
+Docker looks at the size and the date of a file to see if it changed. The build gives every jar the same date,
+1 February 1980, so that the same code always gives the same file. The new jar also had exactly the same size:
+`id_key` and `idkey` differ by one letter. So Docker kept the old one.
+
+The scripts now `touch` the jars before they build the images. The real protection is the check itself:
+compare the hash of the jar you built with the one that runs.
+
+== What to watch
+
+The JVM prints a warning at startup: `opentelemetry-sdk-trace` 1.49 uses `sun.misc.Unsafe`, which a future Java version
+will remove. It works today, and the library comes from the Spring Boot BOM, so look again after the next upgrade.
+The JVM warns only once, for the first library that does this. There may be more.
+
 == Result
 
 Same 72 tests as before: none missing, none new, none broken. All 8 services are healthy.

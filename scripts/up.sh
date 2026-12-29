@@ -4,6 +4,8 @@
 source "$(dirname "$0")/common.sh"
 
 dc down >/dev/null 2>&1
+# every build gives the jar the same date (1980), Docker then misses a change of the same size
+touch services/*/target/*.jar
 dc build > logs/compose-build.log 2>&1 || { echo "image build failed, see logs/compose-build.log"; exit 1; }
 dc up -d mysql zookeeper kafka >/dev/null 2>&1
 wait_for_mysql || exit 1
