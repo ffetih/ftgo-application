@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.reactive.function.BodyInserters;
@@ -16,6 +17,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.wiremock.spring.EnableWireMock;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
@@ -39,6 +42,32 @@ public class ApiGatewayIntegrationTest {
     @LocalServerPort
     private int port;
 
+    private WebClient webClient(String path, String token) {
+        return WebClient.builder()
+                .baseUrl("http://localhost:" + port + path)
+                .defaultHeaders(headers -> headers.setBearerAuth(token))
+                .build();
+    }
+
+    @Test
+    public void shouldRejectRequestWithoutValidToken() {
+
+        for (WebClient client : new WebClient[]{
+                WebClient.create("http://localhost:" + port + "/orders/1"),
+                webClient("/orders/1", "forged-token")}) {
+
+            HttpStatusCode get = client.get().exchangeToMono(r -> r.releaseBody().thenReturn(r.statusCode())).block();
+            assertEquals(HttpStatus.UNAUTHORIZED, get);
+
+            HttpStatusCode post = client.post().exchangeToMono(r -> r.releaseBody().thenReturn(r.statusCode())).block();
+            assertEquals(HttpStatus.UNAUTHORIZED, post);
+        }
+
+        // the order service never saw these requests
+        verify(0, anyRequestedFor(anyUrl()));
+
+    }
+
     @Test
     public void shouldProxyCreateOrder() {
 
@@ -51,7 +80,7 @@ public class ApiGatewayIntegrationTest {
                         .withBody(expectedResponse)));
 
 
-        WebClient client = WebClient.create("http://localhost:" + port + "/orders");
+        WebClient client = webClient("/orders", ApiGatewayIntegrationTestConfiguration.VALID_TOKEN);
 
         ResponseEntity<String> z = client
                 .post()
@@ -86,7 +115,7 @@ public class ApiGatewayIntegrationTest {
                         .withBody(body)));
 
 
-        WebClient client = WebClient.create("http://localhost:" + port + "/orders/1");
+        WebClient client = webClient("/orders/1", ApiGatewayIntegrationTestConfiguration.VALID_TOKEN);
 
         ResponseEntity<OrderDetails> z = client
                 .get()

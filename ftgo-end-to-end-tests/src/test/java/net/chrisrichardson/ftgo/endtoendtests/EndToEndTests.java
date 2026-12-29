@@ -1,6 +1,7 @@
 package net.chrisrichardson.ftgo.endtoendtests;
 
 import io.restassured.RestAssured;
+import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.ObjectMapperConfig;
 import io.restassured.config.RestAssuredConfig;
 import io.eventuate.common.json.mapper.JSonMapper;
@@ -25,6 +26,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.LocalDateTime;
 import java.util.Collections;
 
@@ -122,6 +127,34 @@ public class EndToEndTests {
             (aClass, s) -> JSonMapper.objectMapper
     ));
 
+    // from here on every request has the token
+    RestAssured.requestSpecification = new RequestSpecBuilder()
+            .addHeader("Authorization", "Bearer " + getToken("alice"))
+            .build();
+
+  }
+
+  private static String getToken(String user) {
+    return given().
+            formParam("grant_type", "password").
+            formParam("client_id", "ftgo-tests").
+            formParam("username", user).
+            formParam("password", user).
+            when().
+            post("http://localhost:8190/realms/ftgo/protocol/openid-connect/token").
+            then().
+            statusCode(200).
+            extract().
+            path("access_token");
+  }
+
+  @Test
+  public void shouldRejectRequestWithoutToken() throws Exception {
+    // not REST Assured, because that would send the token
+    try (HttpClient client = HttpClient.newHttpClient()) {
+      HttpRequest request = HttpRequest.newBuilder(URI.create(orderHistoryBaseUrl() + "?consumerId=1")).build();
+      assertEquals(401, client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode());
+    }
   }
 
   @Test

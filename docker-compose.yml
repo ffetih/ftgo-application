@@ -267,6 +267,10 @@ services:
       ORDER_DESTINATIONS_ORDERSERVICEURL: http://ftgo-order-service:8080
       ORDER_DESTINATIONS_ORDERHISTORYSERVICEURL: http://ftgo-order-history-service:8080
       CONSUMER_DESTINATIONS_CONSUMERSERVICEURL: http://ftgo-consumer-service:8080
+      # must be equal to "iss" in the token
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
+      # localhost is the container itself in here, so the keys come from another address
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/ftgo/protocol/openid-connect/certs
 
   otel-collector:
     image: otel/opentelemetry-collector:$OTEL_COLLECTOR_VERSION

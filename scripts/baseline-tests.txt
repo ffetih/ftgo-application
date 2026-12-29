@@ -3,6 +3,7 @@ Place Order.Order rejected due to expired credit card
 net.chrisrichardson.ftgo.accountingservice.messaging.AccountingServiceCommandHandlerTest.shouldReply
 net.chrisrichardson.ftgo.apiagateway.ApiGatewayIntegrationTest.shouldProxyCreateOrder
 net.chrisrichardson.ftgo.apiagateway.ApiGatewayIntegrationTest.shouldProxyGetOrderDetails
+net.chrisrichardson.ftgo.apiagateway.ApiGatewayIntegrationTest.shouldRejectRequestWithoutValidToken
 net.chrisrichardson.ftgo.apiagateway.contract.OrderServiceProxyIntegrationTest.shouldFailToFindMissingOrder
 net.chrisrichardson.ftgo.apiagateway.contract.OrderServiceProxyIntegrationTest.shouldVerifyExistingCustomer
 net.chrisrichardson.ftgo.common.MoneySerializationTest.shouldDe
@@ -38,6 +39,7 @@ net.chrisrichardson.ftgo.deliveryservice.domain.DeliveryServiceTest.shouldSchedu
 net.chrisrichardson.ftgo.deliveryservice.domain.RestaurantJpaTest.shouldSaveAndLoad
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldCreateReviseAndCancelOrder
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldDeliverOrder
+net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldRejectRequestWithoutToken
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.testSwaggerUiUrls
 net.chrisrichardson.ftgo.kitchenservice.contract.MessagingTest.validate_confirmCreateTicket
 net.chrisrichardson.ftgo.kitchenservice.contract.MessagingTest.validate_createTicket
