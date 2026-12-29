@@ -4,6 +4,18 @@
   "sslRequired": "none",
   "registrationAllowed": false,
   "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      {
+        "name": "restaurant",
+        "description": "Creates restaurants and accepts tickets"
+      },
+      {
+        "name": "courier",
+        "description": "Reports availability and sees deliveries"
+      }
+    ]
+  },
   "clients": [
     {
       "clientId": "ftgo-tests",
@@ -42,6 +54,42 @@
           "value": "bob",
           "temporary": false
         }
+      ]
+    },
+    {
+      "username": "rita",
+      "enabled": true,
+      "email": "rita@example.com",
+      "emailVerified": true,
+      "firstName": "Rita",
+      "lastName": "Doe",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "rita",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "restaurant"
+      ]
+    },
+    {
+      "username": "carl",
+      "enabled": true,
+      "email": "carl@example.com",
+      "emailVerified": true,
+      "firstName": "Carl",
+      "lastName": "Doe",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carl",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "courier"
       ]
     }
   ]

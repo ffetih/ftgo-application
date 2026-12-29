@@ -5,6 +5,7 @@ import net.chrisrichardson.ftgo.deliveryservice.domain.DeliveryService;
 import net.chrisrichardson.ftgo.deliveryservice.api.web.DeliveryStatus;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,11 +18,13 @@ public class DeliveryServiceController {
   }
 
   @RequestMapping(path="/couriers/{courierId}/availability", method= RequestMethod.POST)
+  @PreAuthorize("hasRole('courier')")
   public void updateCourierLocation(@PathVariable long courierId, @RequestBody CourierAvailability availability) {
     deliveryService.updateAvailability(courierId, availability.isAvailable());
   }
 
   @RequestMapping(path="/deliveries/{deliveryId}", method= RequestMethod.GET)
+  @PreAuthorize("hasRole('courier')")
   public ResponseEntity<DeliveryStatus> getDeliveryStatus(@PathVariable long deliveryId) {
     return deliveryService.getDeliveryInfo(deliveryId).map(ds -> new ResponseEntity<>(ds, HttpStatus.OK)).orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
   }

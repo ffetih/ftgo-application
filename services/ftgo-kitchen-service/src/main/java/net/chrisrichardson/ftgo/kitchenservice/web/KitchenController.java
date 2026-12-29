@@ -4,6 +4,7 @@ import net.chrisrichardson.ftgo.kitchenservice.api.web.TicketAcceptance;
 import net.chrisrichardson.ftgo.kitchenservice.domain.KitchenService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,6 +17,7 @@ public class KitchenController {
   }
 
   @RequestMapping(path="/tickets/{ticketId}/accept", method= RequestMethod.POST)
+  @PreAuthorize("hasRole('restaurant')")
   public void acceptTicket(@PathVariable long ticketId, @RequestBody TicketAcceptance ticketAcceptance) {
     kitchenService.accept(ticketId, ticketAcceptance.getReadyBy());
   }

@@ -40,6 +40,7 @@ net.chrisrichardson.ftgo.deliveryservice.domain.DeliveryServiceTest.shouldCreate
 net.chrisrichardson.ftgo.deliveryservice.domain.DeliveryServiceTest.shouldCreateDelivery
 net.chrisrichardson.ftgo.deliveryservice.domain.DeliveryServiceTest.shouldScheduleDelivery
 net.chrisrichardson.ftgo.deliveryservice.domain.RestaurantJpaTest.shouldSaveAndLoad
+net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldAskForTheRightRole
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldCreateReviseAndCancelOrder
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldDeliverOrder
 net.chrisrichardson.ftgo.endtoendtests.EndToEndTests.shouldNotLetBobSeeOrChangeTheOrderOfAlice
@@ -80,3 +81,6 @@ net.chrisrichardson.ftgo.restaurantservice.domain.RestaurantDomainEventPublisher
 net.chrisrichardson.ftgo.restaurantservice.events.RestaurantCreatedSerializationTest.shouldSerialize
 net.chrisrichardson.ftgo.security.CurrentUserTest.shouldAcceptTheOwner
 net.chrisrichardson.ftgo.security.CurrentUserTest.shouldRejectEverybodyElse
+net.chrisrichardson.ftgo.security.RolesTest.shouldAcceptTheRightRole
+net.chrisrichardson.ftgo.security.RolesTest.shouldRejectATokenWithoutRoles
+net.chrisrichardson.ftgo.security.RolesTest.shouldRejectAnotherRole

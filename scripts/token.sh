@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: scripts/token.sh alice|bob
+# usage: scripts/token.sh alice|bob|rita|carl
 # prints an access token of the test user, for example:
 #   curl -H "Authorization: Bearer $(scripts/token.sh alice)" http://localhost:8087/orders/1
 json=$(curl -sf http://localhost:8190/realms/ftgo/protocol/openid-connect/token \

@@ -6,6 +6,7 @@ import net.chrisrichardson.ftgo.restaurantservice.domain.CreateRestaurantRequest
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,6 +17,7 @@ public class RestaurantController {
   private RestaurantService restaurantService;
 
   @RequestMapping(method = RequestMethod.POST)
+  @PreAuthorize("hasRole('restaurant')")
   public CreateRestaurantResponse create(@RequestBody CreateRestaurantRequest request) {
     Restaurant r = restaurantService.create(request);
     return new CreateRestaurantResponse(r.getId());

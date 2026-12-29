@@ -4,6 +4,7 @@ import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.ObjectMapperConfig;
 import io.restassured.config.RestAssuredConfig;
+import io.restassured.path.json.JsonPath;
 import io.eventuate.common.json.mapper.JSonMapper;
 import io.eventuate.util.test.async.UrlTesting;
 import net.chrisrichardson.ftgo.apis.model.consumerservice.CreateConsumerRequest;
@@ -127,7 +128,7 @@ public class EndToEndTests {
             (aClass, s) -> JSonMapper.objectMapper
     ));
 
-    // from here on every request has the token
+    // from here on every REST Assured request has the token of alice, see send() for the other users
     RestAssured.requestSpecification = new RequestSpecBuilder()
             .addHeader("Authorization", "Bearer " + FtgoTestUtil.getToken("alice"))
             .build();
@@ -169,6 +170,35 @@ public class EndToEndTests {
     }
 
     verifyOrderAuthorized(orderId); // nothing has changed
+  }
+
+  @Test
+  public void shouldAskForTheRightRole() {
+    String acceptTicket = kitchenServiceBaseUrl("tickets", "1", "accept");
+    String createRestaurant = restaurantBaseUrl();
+    String availability = deliveryServiceBaseUrl("couriers", "1", "availability");
+    String delivery = deliveryServiceBaseUrl("deliveries", "1");
+
+    for (String user : new String[]{"alice", "carl"}) { // not a restaurant
+      assertEquals(403, send(user, post(acceptTicket, newTicketAcceptance())).statusCode(), user);
+      assertEquals(403, send(user, post(createRestaurant, newCreateRestaurantRequest())).statusCode(), user);
+    }
+    for (String user : new String[]{"alice", "rita"}) { // not a courier
+      assertEquals(403, send(user, post(availability, JSonMapper.toJson(new CourierAvailability(true)))).statusCode(), user);
+      assertEquals(403, send(user, get(delivery)).statusCode(), user);
+    }
+  }
+
+  private HttpResponse<String> send(String user, HttpRequest.Builder request) {
+    try (HttpClient client = HttpClient.newHttpClient()) {
+      return client.send(request.header("Authorization", "Bearer " + FtgoTestUtil.getToken(user)).build(),
+              HttpResponse.BodyHandlers.ofString());
+    } catch (IOException e) {
+      throw new IllegalStateException(e);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException(e);
+    }
   }
 
   private HttpRequest.Builder get(String url) {
@@ -344,28 +374,21 @@ public class EndToEndTests {
 
   }
 
-  private int createRestaurant() {
-    CreateRestaurantRequest request = new CreateRestaurantRequest().name(RESTAURANT_NAME)
+  private String newCreateRestaurantRequest() {
+    return JSonMapper.toJson(new CreateRestaurantRequest().name(RESTAURANT_NAME)
             .address(new net.chrisrichardson.ftgo.apis.model.restaurantservice.Address()
                     .street1("1 Main Street").street2("Unit 99").city("Oakland").state("CA").zip("94611"))
             .menu(
                     new RestaurantMenu().addMenuItemsItem(
                             new MenuItem().id(CHICKED_VINDALOO_MENU_ITEM_ID)
                                     .name("Chicken Vindaloo")
-                                    .price(priceOfChickenVindaloo.asString())));
-    Integer restaurantId =
-            given().
-                    body(request).
-                    contentType("application/json").
-                    when().
-                    post(restaurantBaseUrl()).
-                    then().
-                    statusCode(200).
-                    extract().
-                    path("id");
+                                    .price(priceOfChickenVindaloo.asString()))));
+  }
 
-    assertNotNull(restaurantId);
-    return restaurantId;
+  private int createRestaurant() {
+    HttpResponse<String> response = send("rita", post(restaurantBaseUrl(), newCreateRestaurantRequest()));
+    assertEquals(200, response.statusCode());
+    return JsonPath.from(response.body()).getInt("id");
   }
 
   private void verifyRestaurantCreatedInKitchenService(int restaurantId) {
@@ -439,35 +462,25 @@ public class EndToEndTests {
 
   private void noteCourierAvailable() {
     courierId = System.currentTimeMillis();
-    given().
-            body(new CourierAvailability(true)).
-            contentType("application/json").
-            when().
-            post(deliveryServiceBaseUrl("couriers", Long.toString(courierId), "availability")).
-            then().
-            statusCode(200);
+    assertEquals(200, send("carl", post(deliveryServiceBaseUrl("couriers", Long.toString(courierId), "availability"),
+            JSonMapper.toJson(new CourierAvailability(true)))).statusCode());
   }
 
   private void acceptTicket() {
     courierId = System.currentTimeMillis();
-    given().
-            body(new TicketAcceptance(LocalDateTime.now().plusHours(9))).
-            contentType("application/json").
-            when().
-            post(kitchenServiceBaseUrl("tickets", Long.toString(orderId), "accept")).
-            then().
-            statusCode(200);
+    assertEquals(200, send("rita", post(kitchenServiceBaseUrl("tickets", Long.toString(orderId), "accept"),
+            newTicketAcceptance())).statusCode());
+  }
+
+  private String newTicketAcceptance() {
+    return JSonMapper.toJson(new TicketAcceptance(LocalDateTime.now().plusHours(9)));
   }
 
   private void assertOrderAssignedToCourier() {
     Eventually.eventually(() -> {
-      long assignedCourier = given().
-              when().
-              get(deliveryServiceBaseUrl("deliveries", Long.toString(orderId))).
-              then().
-              statusCode(200)
-              .extract()
-              .path("assignedCourier");
+      HttpResponse<String> response = send("carl", get(deliveryServiceBaseUrl("deliveries", Long.toString(orderId))));
+      assertEquals(200, response.statusCode());
+      long assignedCourier = JsonPath.from(response.body()).getLong("assignedCourier");
       assertThat(assignedCourier).isGreaterThan(0);
     });
 

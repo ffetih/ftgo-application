@@ -38,7 +38,7 @@ public class DeliveryServiceOutOfProcessComponentTest {
 
   private String host = FtgoTestUtil.getDockerHostIp();
   private int port = 8089;
-  private final String token = FtgoTestUtil.getToken("alice");
+  private final String token = FtgoTestUtil.getToken("carl");
   private long restaurantId;
   private long orderId;
 

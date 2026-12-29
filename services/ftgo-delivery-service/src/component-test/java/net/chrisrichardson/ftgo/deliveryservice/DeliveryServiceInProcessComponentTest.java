@@ -25,6 +25,8 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
@@ -50,7 +52,8 @@ public class DeliveryServiceInProcessComponentTest {
     // Plays the role of Keycloak
     @Bean
     public JwtDecoder jwtDecoder() {
-      return token -> Jwt.withTokenValue(token).header("alg", "none").subject("alice").build();
+      return token -> Jwt.withTokenValue(token).header("alg", "none").subject("carl")
+              .claim("realm_access", Map.of("roles", List.of("courier"))).build();
     }
   }
 
