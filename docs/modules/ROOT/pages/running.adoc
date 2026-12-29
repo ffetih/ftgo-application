@@ -1,0 +1,23 @@
+= Running and testing
+
+You need Java 17, Maven 3.6.3 or later, Docker with Docker Compose, and about 16 GB of memory.
+
+[cols="2,3",options="header"]
+|===
+| Command | What it does
+| `mvn clean verify` | builds everything and runs the unit tests, no Docker needed
+| `scripts/up.sh` | starts all services from scratch and checks their health
+| `scripts/test-all.sh` | runs every test and compares the names with the baseline
+|===
+
+WARNING: Both scripts remove the existing containers and their data.
+
+When the services are running:
+
+[cols="2,3",options="header"]
+|===
+| Address | What it is
+| http://localhost:8087 | API gateway
+| http://localhost:8082/swagger-ui/index.html | Swagger UI of the order service
+| http://localhost:16686 | Jaeger
+|===

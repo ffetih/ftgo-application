@@ -1,0 +1,15 @@
+= Step 1: Gradle to Maven
+
+Tag: `maven-only`. link:{repo}/compare/baseline-green..maven-only[Compare the code]
+
+The build tool changed first, while the Java and Spring Boot versions stayed the same. So every difference in the test
+results could only come from the build.
+
+* The modules moved one by one. Gradle stayed until Maven could also run the integration, component and
+end-to-end tests and build the Docker images.
+* Only then Gradle was removed and the modules were grouped into folders: `base`, `apis`, `contracts` and `services`.
+
+== Written is not the same as real
+
+* `gradle.properties` said Spring Boot 2.2.6, the services ran 2.2.5. A BOM changed the version.
+* The project is "Java 8", but the Docker image runs Java 17.

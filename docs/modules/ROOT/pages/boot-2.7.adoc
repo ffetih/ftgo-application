@@ -1,0 +1,91 @@
+= Step 2: Spring Boot 2.2 to 2.7
+
+Tag: `boot-2.7`. link:{repo}/compare/maven-only..boot-2.7[Compare the code]
+
+[cols=",,",options="header",]
+|===
+|Library |Before |After
+|Spring Boot |2.2.5 |2.7.18
+|Spring Cloud |Sleuth 2.2.2, Contract 2.2.0 |2021.0.9 (one BOM for both)
+|Eventuate platform |2022.0 |2023.1
+|===
+
+How the versions were chosen: last 2.7 release first, then what its BOM manages, then the matching
+Spring Cloud release train. For Eventuate: the release that was itself built with Boot 2.7.
+
+What broke:
+
+* *`spring-cloud-starter-zipkin` is gone in Sleuth 3.* It only combined two libraries.
+Use `spring-cloud-sleuth-zipkin` next to `spring-cloud-starter-sleuth`.
+* *`TRACING_FILTER_ORDER` moved* from `TraceWebServletAutoConfiguration` to `SleuthWebProperties`.
+Same value, so the filter order did not change.
+* *A dead Maven repository.* Spring Cloud Contract 3.1 still lists `maven.restlet.org`. It now redirects
+to a company web site, so Maven saved HTML pages as `.pom` files. The root POM points that
+repository id to Maven Central.
+Security lesson: whoever owns an old repository address can put files into your build.
+* *Springfox does not start on Boot 2.6+* (`documentationPluginsBootstrapper`, NullPointerException).
+Its last release is from 2020. Replaced with springdoc 1.8.0, which was built with Boot 2.7.18.
+The UI address is the same, the JSON moved to `/v3/api-docs`.
+* *JUnit 4 needs `junit-vintage-engine`* since Boot 2.4. Without it old tests may be skipped silently,
+so always check the test count, not only the build result.
+* *Mockito 4 removed `Matchers`* (now `ArgumentMatchers`). REST Assured: two generations became one.
+* *gRPC and Netty must match.* gRPC 1.47 needs Netty 4.1.72, Boot brings 4.1.101. Upgraded gRPC to 1.60.
+Lesson: before removing a pinned version, find out why it was pinned.
+* *Messaging contracts need a `name`.* Contract 3 saves an unnamed contract under a number,
+but the generated test looks for it by name.
+* *A contract had invalid JSON* (missing `}`). The old parser accepted it.
+* *The outbox table changed.* Eventuate 2023.1 writes to a new column, `message.message_partition`.
+Here the database is created from scratch. In production, run this before deploying the new version:
+`ALTER TABLE message ADD COLUMN message_partition SMALLINT;`
+* *Microservice canvas is switched off until Boot 3.* At startup it reads every controller and fails on the ones
+springdoc adds. Fixed in 0.14, which needs Boot 3 and Java 17. Only the `/canvas` pages of `order-service` are missing.
+Version 0.14 was never published, see xref:boot-3.5.adoc[step 4].
+* *Saga test stubs need one more import.* `SagaParticipantStubManagerConfiguration` (sagas 0.23) needs a
+`CommandReplyProducer` but does not import it. The order component test imports
+`TramCommandReplyProducerConfiguration` itself. The services are not affected.
+* *A trailing comma in a contract.* The JSON in `OrderCreatedEvent.groovy` had `"zip" : "94612", }`.
+The old Contract version accepted it, the new one does not.
+
+== Tests were green, but four services did not start: old JAXB
+
+`order`, `delivery`, `kitchen` and `restaurant` stopped at startup:
+
+....
+InaccessibleObjectException: Unable to make ... ClassLoader.defineClass(...) accessible:
+module java.base does not "opens java.lang"
+....
+
+* *Which services:* the ones that use `ftgo-common-jpa`. It contains an `orm.xml`, and Hibernate reads it with JAXB.
+* *Cause:* `ftgo-common` pinned `jaxb-impl` 2.2.11. It opens JDK internals by reflection. Java 17 forbids that.
+* *Why the tests missed it:* they run on Java 8, the Docker image runs Java 17.
+* *Fix:* remove the pinned JAXB libraries and use `jaxb-runtime`, with the version Spring Boot manages (2.3.9).
+
+Lessons:
+
+[arabic]
+. Run the tests on the Java version that production uses.
+. "Java 8" in the build file says nothing about the Java version that runs.
+. When you see `InaccessibleObjectException`, look for an old library first. `--add-opens` only hides the problem.
+. Before a Java upgrade, search the build files for pinned `jaxb`, `cglib`, `javassist` and `asm` versions.
+
+== Result
+
+[cols=",",options="header",]
+|===
+|Check |Result
+|Unit, integration and contract tests |65 of 65
+|End-to-end tests |3 of 3
+|Component tests |2 of 2, plus 2 Cucumber scenarios (12 steps)
+|Services that start and are healthy |8 of 8
+|===
+
+Same 70 test names as the baseline: none missing, none new, none broken.
+
+What we learned: each level found problems that the level before could not see.
+
+[arabic]
+. Compiling found removed and moved classes.
+. Unit tests found Springfox and Mockito problems.
+. Contract tests found invalid JSON and the gRPC and Netty mismatch.
+. Only starting the containers found the JAXB and canvas problems.
+. Only the component test found the missing import in the saga test library.

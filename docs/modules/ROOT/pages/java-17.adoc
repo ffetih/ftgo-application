@@ -1,0 +1,19 @@
+= Step 3: Java 8 to 17
+
+Tag: `java-17`. link:{repo}/compare/boot-2.7..java-17[Compare the code]
+
+One line in the root POM: `maven.compiler.release` is 17. Unlike `source` and `target`, `release` also stops
+the code from using JDK classes that do not exist in that version.
+
+The services already ran on Java 17 inside Docker, so only the build and the tests were new.
+
+What broke:
+
+* *Cucumber 1.2.5 does not work on Java 17.* It contains an old XStream that opens the private field
+`TreeMap.comparator`. Java 17 forbids that (`InaccessibleObjectException`), the same kind of error as JAXB in step 2.
+Upgraded to Cucumber 7.34.9 instead of opening the module with `--add-opens`.
+* *New Cucumber reads step texts differently.* A plain text is a Cucumber expression, a text with `^` and `$`
+is a regular expression. The class that starts Spring needs `@CucumberContextConfiguration`.
+
+Our own mistake: `compare_tests.py` skipped every Cucumber scenario, so it printed `broken=0` while the scenarios
+failed. Only the Maven exit code showed the problem. The two scenarios are now part of the baseline: 72 tests.

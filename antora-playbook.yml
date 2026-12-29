@@ -1,0 +1,17 @@
+# Build the site: npx antora antora-playbook.yml, then open build/site/index.html
+site:
+  title: FTGO, modernized step by step
+  url: https://ffetih.github.io/ftgo-application
+  start_page: ftgo::index.adoc
+content:
+  sources:
+    - url: .
+      branches: HEAD
+      start_path: docs
+ui:
+  bundle:
+    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable
+    snapshot: true
+  supplemental_files: ./docs/supplemental-ui
+output:
+  dir: ./build/site

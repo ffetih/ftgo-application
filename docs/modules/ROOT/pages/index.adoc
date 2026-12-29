@@ -1,0 +1,33 @@
+= FTGO, modernized step by step
+
+FTGO is the example application of the book https://microservices.io/book[Microservices Patterns] by Chris Richardson:
+8 Spring Boot services that use sagas, the transactional outbox, event sourcing and CQRS.
+
+This project takes it from Java 8 and Spring Boot 2.2 to current versions, without changing what it does.
+The application and its design are his work. The modernization is mine.
+
+[cols="1,4,2,2",options="header"]
+|===
+| Step | Change | Tag | Code
+| 0 | Baseline: Java 8, Spring Boot 2.2, Gradle | `baseline-green` |
+| 1 | xref:maven.adoc[Gradle to Maven] | `maven-only` | link:{repo}/compare/baseline-green..maven-only[compare]
+| 2 | xref:boot-2.7.adoc[Spring Boot 2.2 to 2.7] | `boot-2.7` | link:{repo}/compare/maven-only..boot-2.7[compare]
+| 3 | xref:java-17.adoc[Java 8 to 17] | `java-17` | link:{repo}/compare/boot-2.7..java-17[compare]
+| 4 | xref:boot-3.5.adoc[Spring Boot 3.5, javax to jakarta] | `boot-3.5` | link:{repo}/compare/java-17..boot-3.5[compare]
+| 5 | xref:opentelemetry.adoc[OpenTelemetry and Jaeger] | `opentelemetry` | link:{repo}/compare/boot-3.5..opentelemetry[compare]
+| 6 | Java 25 | next |
+| 7 | Spring Boot 4 | planned |
+|===
+
+== How I know that it still works
+
+One thing changes per step. After each step the same 72 tests run again and are compared by name with the baseline:
+unit, integration, contract, component and end-to-end tests, with real MySQL, Kafka and DynamoDB.
+A step is done only when no test is missing or broken and all 8 services are healthy.
+
+== What I would tell another team
+
+* *Stop at 2.7 and at Java 17 before Spring Boot 3.* Most of the hard problems were solved before the big step.
+* *Green tests are not enough.* With Spring Boot 2.7 every test passed, but four services did not start.
+* *Check the test names, not only the count.* A test that silently disappears looks like success.
+* *Source code on GitHub is not a release.* Look at Maven Central before you plan with a version.

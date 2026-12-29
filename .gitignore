@@ -12,3 +12,6 @@ bin
 node_modules
 dist
 logs/
+
+# Antora site
+/build/

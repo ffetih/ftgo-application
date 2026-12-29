@@ -1,0 +1,9 @@
+* xref:index.adoc[Overview]
+* Steps
+** xref:maven.adoc[1. Gradle to Maven]
+** xref:boot-2.7.adoc[2. Spring Boot 2.7]
+** xref:java-17.adoc[3. Java 17]
+** xref:boot-3.5.adoc[4. Spring Boot 3.5 and jakarta]
+** xref:opentelemetry.adoc[5. OpenTelemetry and Jaeger]
+* xref:problems.adoc[Problems found]
+* xref:running.adoc[Running and testing]

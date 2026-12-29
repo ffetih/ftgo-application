@@ -26,7 +26,10 @@ A step is done only when no test is missing or broken and all 8 services are hea
 scripts/test-all.sh
 ----
 
-*What broke and why:* link:./docs/modernization-notes.md[modernization notes].
+*What broke and why:* https://ffetih.github.io/ftgo-application/[the documentation site], one page per step.
+
+.One request to revise an order, followed through 6 services and Kafka
+image::docs/modules/ROOT/images/saga-trace.png[Jaeger trace of a saga]
 
 The rest of this page is the original README, updated for the new build.
 

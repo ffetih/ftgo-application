@@ -1,0 +1,8 @@
+name: ftgo
+title: FTGO, modernized
+version: ~
+nav:
+  - modules/ROOT/nav.adoc
+asciidoc:
+  attributes:
+    repo: https://github.com/ffetih/ftgo-application

@@ -1,0 +1,111 @@
+= Step 4: Spring Boot 3.5 and jakarta
+
+Tag: `boot-3.5`. link:{repo}/compare/java-17..boot-3.5[Compare the code]
+
+[cols=",,",options="header",]
+|===
+|Library |Before |After
+|Spring Boot |2.7.18 |3.5.16
+|Spring Cloud |2021.0.9 |2025.0.3
+|Eventuate platform |2023.1 |2026.0
+|springdoc |1.8.0 |2.10.3
+|gRPC |1.60.0 |1.82.4
+|===
+
+== javax to jakarta with a Maven profile
+
+The https://github.com/apache/tomcat-jakartaee-migration[Apache Tomcat migration tool] changes our own sources, in place, before anything is compiled:
+
+....
+mvn -N -Djakarta.migrate initialize
+....
+
+Result: 78 imports in 29 files, in link:{repo}/commit/c0070df[a commit of their own], so the manual changes stay easy
+to review.
+
+The tool is made for finished jar and war files. But it also has an Ant task, and Maven can run that with the
+`maven-antrun-plugin`. This is the important part of
+link:{repo}/blob/boot-3.5/pom.xml#L269-L323[the profile in the root POM]:
+
+[source,xml]
+----
+<profile>
+  <id>jakarta</id>
+  <activation>
+    <property><name>jakarta.migrate</name></property>            <!--1-->
+  </activation>
+  ...
+  <artifactId>maven-antrun-plugin</artifactId>
+  <inherited>false</inherited>                                   <!--2-->
+  ...
+  <phase>initialize</phase>                                      <!--3-->
+  ...
+  <taskdef name="javax2jakarta" classname="org.apache.tomcat.jakartaee.MigrationTask"
+           classpathref="maven.plugin.classpath"/>
+  <javax2jakarta src="services" dest="services" profile="EE"     <!--4-->
+                 excludes="*/pom.xml,*/target/*" matchExcludesAgainstPathName="true"/>
+  ...
+  <dependency>                                                   <!--5-->
+    <groupId>org.apache.tomcat</groupId>
+    <artifactId>jakartaee-migration</artifactId>
+    <version>1.0.13</version>
+  </dependency>
+</profile>
+----
+<1> Off by default. Only `-Djakarta.migrate` switches it on.
+<2> Runs once in the root project, not again in every module.
+<3> Before the compiler, so the same build could compile the new sources.
+<4> Source and destination are the same folder: the files change in place, and Git shows the difference.
+<5> A dependency of the plugin, not of the application.
+
+* *It knows which packages moved.* `javax.persistence` changes, `javax.sql` belongs to the JDK and stays.
+A simple search and replace would break that.
+* *Use the profile `EE` of the tool.* Its default profile does not change `javax.validation`.
+* *Keep it away from `pom.xml`.* It also changes XML files and would create artifact names that do not exist.
+* *It can run again.* Files that are already changed stay the same.
+* *When a library has no jakarta version,* the same tool can convert its jar in every build. We did not need that.
+
+The jakarta API alone is not enough. With Boot 2.7 the code would compile, but Hibernate 5 looks for
+`javax.persistence` and would not see the entities. The imports and Spring Boot must change together.
+
+The profile is off by default and prints a warning when it runs. It stays as a reference, and for old code that is
+merged later.
+
+== What broke in the main code
+
+* *Sleuth is gone.* Now `micrometer-tracing-bridge-brave` and `zipkin-reporter-brave`. A `WebClient` must come from
+the injected `WebClient.Builder`, otherwise the trace headers are not sent.
+* *commons-lang 2 is gone.* Eventuate brought it, now it brings `commons-lang3`. Same classes, 55 imports.
+* *Removed methods that were deprecated for years:* `Assert.notNull` without a message (Spring),
+`mappingException` (Jackson), `BodyInserters.fromObject` (WebFlux).
+* *HTTP status is no longer an enum,* so `switch` does not work on `ClientResponse.statusCode()`.
+* *Microservice canvas is removed until Boot 4.* Version 0.14 for Boot 3 has a branch on GitHub, but it was never
+published to Maven Central. Version 0.15 is for Boot 4. Lesson: source code on GitHub is not a release.
+* *The old AWS SDK does not work with the new Jackson.* Version 1.11 uses a class that Jackson removed, so the
+DynamoDB client could not start. Only the integration tests found it. Upgraded to 1.12.797, the last 1.x version.
+Next: AWS SDK 2, because 1.x is no longer supported.
+
+== What changed in the contract tests
+
+* *Spring Cloud Contract 4 has no `messageFrom`.* A contract cannot say "when this command arrives" any more.
+The command is now in the `metadata` of the contract. The kitchen test sends it, the order test checks it.
+* The contracts for the accounting and consumer services were changed in the same way. No test uses them, but the
+build still reads every contract to create the stubs.
+
+== Result
+
+[cols=",",options="header",]
+|===
+|Check |Result
+|Unit, integration and contract tests |65 of 65
+|End-to-end tests |3 of 3
+|Component tests |2 of 2, plus 2 Cucumber scenarios
+|Services that start and are healthy |8 of 8
+|===
+
+Same 72 tests as before: none missing, none new, none broken.
+
+* *Going to 2.7 and Java 17 first paid off.* At 2.7 four services did not start. At 3.5 only one did not, because of
+the AWS SDK. JAXB, Springfox and Cucumber were already solved.
+* *Hibernate 6 changed nothing for us.* All JPA tests passed without a change in the entities.
+* *The Eventuate database scripts are the same* in both releases, so only the image versions changed.
