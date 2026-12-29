@@ -55,6 +55,12 @@ Three decisions from the steps before:
 One detail is new. The public name `id.localtest.me` always means "this computer", and in a container that is the container.
 `extra_hosts` in the Compose file points it to the host.
 
+== What went wrong on the way
+
+*Rita could read the order of Alice.* It looked like a hole in FTGO, but the token of "Alice" was a token of Rita.
+The browser still had a session of Rita, so the login page asked only for a password, not for a name.
+`login.py` now ends that session after every login and prints who logged in.
+
 == Known limits
 
 * *Every client of the tenant is accepted.* The services check the issuer, but not which application asked for the token (`azp`).
