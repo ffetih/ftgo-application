@@ -13,3 +13,5 @@ all 8 services send traces.
 Fixed in xref:keycloak.adoc[step 9].
 . *`kubernetes-deploy-all.sh` reads `cdc-services/`, but the folder is `cdc-service/`.*
 The CDC service is not deployed, so sagas would never move forward.
+. *`GET /accounts/\{accountId}` always answers 200.* It never looks in the database, it only sends back the id from the URL.
+So the end-to-end tests do not really check that the account of a new consumer exists.

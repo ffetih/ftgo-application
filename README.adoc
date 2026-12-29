@@ -18,6 +18,7 @@ The application and its design are his work. The modernization is mine.
 | 7 | Spring Boot 3.5 to 4.1 | `boot-4.1` | link:https://github.com/ffetih/ftgo-application/compare/java-25..boot-4.1[compare]
 | 8 | Kafka without ZooKeeper | `kafka-kraft` | link:https://github.com/ffetih/ftgo-application/compare/boot-4.1..kafka-kraft[compare]
 | 9 | Spring Security and Keycloak | `keycloak` | link:https://github.com/ffetih/ftgo-application/compare/kafka-kraft..keycloak[compare]
+| 10 | Roles | `roles` | link:https://github.com/ffetih/ftgo-application/compare/keycloak..roles[compare]
 |===
 
 After the upgrade the application gets new parts, again one at a time:
@@ -27,7 +28,7 @@ After the upgrade the application gets new parts, again one at a time:
 
 *How I know that it still works:* one script runs the same 72 tests after every step and compares them by name with
 the baseline: unit, integration, contract, component and end-to-end tests, with real MySQL, Kafka and DynamoDB.
-Step 9 adds a login on purpose, so it brings 10 new tests.
+Steps 9 and 10 add a login and roles on purpose, so they bring 14 new tests.
 A step is done only when no test is missing or broken and all 8 services are healthy.
 
 ----

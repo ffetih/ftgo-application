@@ -80,8 +80,8 @@ answer was an error. We found it by reading the code, and there is a test for it
 
 == Known limits
 
-* *No roles yet.* Every user with a token can still act as a restaurant, a courier or the accounting.
-Ownership does not help there, the services need roles.
+* *No roles yet.* Every user with a token can still act as a restaurant or a courier.
+Ownership does not help there, the services need roles. Fixed in xref:roles.adoc[step 10].
 * *gRPC is not protected.* `order-service` also has a gRPC server. Its port is not published, but it is open inside the
 Docker network.
 * *The test realm is only for tests.* It has known passwords and no HTTPS, and it hands out a token for a user name and

@@ -23,7 +23,8 @@ When the services are running:
 | http://localhost:8190 | Keycloak, `admin` / `admin`
 |===
 
-Every request needs a token. The test realm has two users, `alice` and `bob`:
+Every request needs a token. The test realm has four users: the customers `alice` and `bob`,
+`rita` (role `restaurant`) and `carl` (role `courier`):
 
 ----
 curl -H "Authorization: Bearer $(scripts/token.sh alice)" http://localhost:8087/orders/1

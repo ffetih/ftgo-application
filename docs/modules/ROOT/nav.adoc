@@ -9,6 +9,7 @@
 ** xref:boot-4.1.adoc[7. Spring Boot 4.1]
 ** xref:kafka-kraft.adoc[8. Kafka without ZooKeeper]
 ** xref:keycloak.adoc[9. Spring Security and Keycloak]
+** xref:roles.adoc[10. Roles]
 * xref:eventuate.adoc[Eventuate versions]
 * xref:problems.adoc[Problems found]
 * xref:running.adoc[Running and testing]

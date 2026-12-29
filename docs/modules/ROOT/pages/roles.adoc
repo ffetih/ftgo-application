@@ -1,0 +1,71 @@
+= Step 10: Roles
+
+Tag: `roles`. link:{repo}/compare/keycloak..roles[Compare the code]
+
+After step 9 Bob could not see the orders of Alice any more. But he could still accept a ticket in the kitchen,
+because every user with a token could act as a restaurant or as a courier.
+
+Ownership does not help here. This is another question:
+
+[cols="2,2,1",options="header"]
+|===
+| Question | Answered by | If not
+| Who are you? | the token | 401
+| Is this *yours?* | the owner of the order (step 9) | 403
+| Are you allowed to do this *kind of work?* | the role (this step) | 403
+|===
+
+== Who can do what
+
+[cols="3,1,1,1",options="header"]
+|===
+| | alice (no role) | rita (`restaurant`) | carl (`courier`)
+| Create a restaurant, accept a ticket | 403 | 200 | 403
+| Report availability, see a delivery | 403 | 403 | 200
+|===
+
+A customer needs no role. Everybody can order food, and ownership protects the orders.
+
+== From the token to the rule
+
+Keycloak puts the roles in the token:
+
+----
+{"sub": "2f3b...", "realm_access": {"roles": ["restaurant"]}}
+----
+
+Spring Security does not look there by default. Many examples write a converter class for it.
+With Spring Boot 4.1 two properties are enough:
+
+----
+spring.security.oauth2.resourceserver.jwt.authorities-claim-expressions=['realm_access']['roles']
+spring.security.oauth2.resourceserver.jwt.authority-prefix=ROLE_
+----
+
+The rule is next to the method it protects:
+
+----
+@PreAuthorize("hasRole('restaurant')")
+public void acceptTicket(...)
+----
+
+The place of the roles in the token is the only thing that belongs to Keycloak, and it is in one file of `common-security`.
+The services only know the name of the role.
+
+== An annotation that can do nothing
+
+`@PreAuthorize` works only together with `@EnableMethodSecurity`. Without it there is no error and no warning:
+the annotation is ignored and the door is open.
+
+So `RolesTest` does not look at the annotation. It starts a small web application, sends real requests and expects 200 or 403.
+
+== Known limits
+
+* *A role is not ownership.* Rita can accept a ticket of every restaurant, not only of her own, and Carl can change the
+availability of another courier. The services do not know yet which user a restaurant or a courier belongs to.
+The solution is the same as for the orders in step 9.
+* *`GET /accounts/\{accountId}` needs only a token.* It returns no data, see xref:problems.adoc[Problems found].
+
+== Result
+
+86 tests: the 82 from before, none missing, and 4 new ones.
