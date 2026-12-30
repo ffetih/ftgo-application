@@ -54,9 +54,6 @@ public class Order {
   @Embedded
   private PaymentInformation paymentInformation;
 
-  @Embedded
-  private Money orderMinimum = new Money(Integer.MAX_VALUE);
-
   private Order() {
   }
 
@@ -147,9 +144,6 @@ public class Order {
 
       case APPROVED:
         LineItemQuantityChange change = orderLineItems.lineItemQuantityChange(orderRevision);
-        if (change.newOrderTotal.isGreaterThanOrEqual(orderMinimum)) {
-          throw new OrderMinimumNotMetException();
-        }
         this.state = REVISION_PENDING;
         return new ResultWithDomainEvents<>(change, singletonList(new OrderRevisionProposed(orderRevision, change.currentOrderTotal, change.newOrderTotal)));
 
