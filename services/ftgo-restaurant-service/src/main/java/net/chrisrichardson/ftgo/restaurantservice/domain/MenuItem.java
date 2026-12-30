@@ -1,5 +1,6 @@
 package net.chrisrichardson.ftgo.restaurantservice.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import net.chrisrichardson.ftgo.common.Money;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -8,13 +9,19 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
 import jakarta.persistence.Embeddable;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Embeddable
 @Access(AccessType.FIELD)
 public class MenuItem {
 
+  @NotBlank
   private String id;
+  @NotBlank
   private String name;
+  @NotNull // the other services stop reading events at an item without a price
   private Money price;
 
   private MenuItem() {
@@ -63,5 +70,11 @@ public class MenuItem {
 
   public void setPrice(Money price) {
     this.price = price;
+  }
+
+  @JsonIgnore
+  @AssertTrue(message = "price must not be negative")
+  public boolean isPriceNotNegative() {
+    return price == null || price.isGreaterThanOrEqual(Money.ZERO);
   }
 }

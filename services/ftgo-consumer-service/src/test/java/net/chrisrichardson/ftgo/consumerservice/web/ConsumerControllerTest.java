@@ -51,6 +51,20 @@ public class ConsumerControllerTest {
 
   }
 
+  @Test
+  public void shouldRejectConsumerWithoutLastName() {
+    given().
+            standaloneSetup(MockMvcBuilders.standaloneSetup(consumerController)).
+            contentType("application/json").
+            body("{\"name\": {\"firstName\": \"John\"}}").
+            when().
+            post("/consumers").
+            then().
+            statusCode(400)
+    ;
+    Mockito.verifyNoInteractions(consumerService);
+  }
+
   private StandaloneMockMvcBuilder configureControllers(Object... controllers) throws IOException {
     JacksonJsonHttpMessageConverter converter = new JacksonJsonHttpMessageConverter(CommonJsonMapperInitializer.registerMoneyModule());
 

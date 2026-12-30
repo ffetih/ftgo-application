@@ -8,6 +8,9 @@ import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embeddable;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Embeddable
@@ -16,7 +19,8 @@ public class RestaurantMenu {
 
 
   @ElementCollection
-  private List<MenuItem> menuItems;
+  @NotEmpty
+  private List<@NotNull @Valid MenuItem> menuItems;
 
   private RestaurantMenu() {
   }

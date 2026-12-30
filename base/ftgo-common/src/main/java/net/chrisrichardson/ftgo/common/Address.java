@@ -1,15 +1,20 @@
 package net.chrisrichardson.ftgo.common;
 
+import jakarta.validation.constraints.NotBlank;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
 public class Address {
 
+  @NotBlank
   private String street1;
   private String street2;
+  @NotBlank
   private String city;
+  @NotBlank
   private String state;
+  @NotBlank
   private String zip;
 
   private Address() {

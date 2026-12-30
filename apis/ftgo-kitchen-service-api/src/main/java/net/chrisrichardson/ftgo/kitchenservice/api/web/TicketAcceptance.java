@@ -1,8 +1,13 @@
 package net.chrisrichardson.ftgo.kitchenservice.api.web;
 
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotNull;
+
 import java.time.LocalDateTime;
 
 public class TicketAcceptance {
+  @NotNull
+  @Future
   private LocalDateTime readyBy;
 
   public TicketAcceptance() {

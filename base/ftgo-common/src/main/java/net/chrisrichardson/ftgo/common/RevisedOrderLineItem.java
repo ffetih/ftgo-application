@@ -1,12 +1,16 @@
 package net.chrisrichardson.ftgo.common;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 
 import java.util.Objects;
 
 public class RevisedOrderLineItem {
+    @Positive
     private int quantity;
+    @NotBlank
     private String menuItemId;
 
     public RevisedOrderLineItem() {

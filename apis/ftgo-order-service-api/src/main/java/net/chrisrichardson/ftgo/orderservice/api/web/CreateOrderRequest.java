@@ -1,5 +1,10 @@
 package net.chrisrichardson.ftgo.orderservice.api.web;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import net.chrisrichardson.ftgo.common.Address;
 
 import java.time.LocalDateTime;
@@ -9,8 +14,12 @@ public class CreateOrderRequest {
 
   private long restaurantId;
   private long consumerId;
+  @NotNull
   private LocalDateTime deliveryTime;
-  private List<LineItem> lineItems;
+  @NotEmpty
+  private List<@NotNull @Valid LineItem> lineItems;
+  @NotNull
+  @Valid
   private Address deliveryAddress;
 
   public CreateOrderRequest(long consumerId, long restaurantId, Address deliveryAddress, LocalDateTime deliveryTime, List<LineItem> lineItems) {
@@ -67,7 +76,9 @@ public class CreateOrderRequest {
 
   public static class LineItem {
 
+    @NotBlank
     private String menuItemId;
+    @Positive
     private int quantity;
 
     private LineItem() {

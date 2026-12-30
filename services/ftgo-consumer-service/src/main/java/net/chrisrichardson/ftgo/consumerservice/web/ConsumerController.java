@@ -1,6 +1,7 @@
 package net.chrisrichardson.ftgo.consumerservice.web;
 
 import io.eventuate.tram.events.publisher.ResultWithEvents;
+import jakarta.validation.Valid;
 import net.chrisrichardson.ftgo.common.PersonName;
 import net.chrisrichardson.ftgo.consumerservice.domain.Consumer;
 import net.chrisrichardson.ftgo.consumerservice.domain.ConsumerService;
@@ -27,7 +28,7 @@ public class ConsumerController {
   }
 
   @RequestMapping(method= RequestMethod.POST)
-  public CreateConsumerResponse create(@RequestBody CreateConsumerRequest request) {
+  public CreateConsumerResponse create(@Valid @RequestBody CreateConsumerRequest request) {
     ResultWithEvents<Consumer> result = consumerService.create(request.getName(), currentUser.getId());
     return new CreateConsumerResponse(result.result.getId());
   }

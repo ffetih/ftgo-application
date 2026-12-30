@@ -1,11 +1,19 @@
 package net.chrisrichardson.ftgo.restaurantservice.domain;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import net.chrisrichardson.ftgo.common.Address;
 
 public class CreateRestaurantRequest {
 
+  @NotBlank
   private String name;
+  @NotNull
+  @Valid
   private Address address;
+  @NotNull
+  @Valid
   private RestaurantMenu menu;
 
   private CreateRestaurantRequest() {

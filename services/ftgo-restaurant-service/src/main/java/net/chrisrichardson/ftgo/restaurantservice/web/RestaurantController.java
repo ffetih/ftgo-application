@@ -1,5 +1,6 @@
 package net.chrisrichardson.ftgo.restaurantservice.web;
 
+import jakarta.validation.Valid;
 import net.chrisrichardson.ftgo.restaurantservice.domain.Restaurant;
 import net.chrisrichardson.ftgo.restaurantservice.domain.RestaurantService;
 import net.chrisrichardson.ftgo.restaurantservice.domain.CreateRestaurantRequest;
@@ -24,7 +25,7 @@ public class RestaurantController {
 
   @RequestMapping(method = RequestMethod.POST)
   @PreAuthorize("hasRole('restaurant')")
-  public CreateRestaurantResponse create(@RequestBody CreateRestaurantRequest request) {
+  public CreateRestaurantResponse create(@Valid @RequestBody CreateRestaurantRequest request) {
     Restaurant r = restaurantService.create(request, currentUser.getId());
     return new CreateRestaurantResponse(r.getId());
   }

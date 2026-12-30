@@ -1,5 +1,6 @@
 package net.chrisrichardson.ftgo.kitchenservice.web;
 
+import jakarta.validation.Valid;
 import net.chrisrichardson.ftgo.kitchenservice.api.TicketLineItem;
 import net.chrisrichardson.ftgo.kitchenservice.api.web.TicketAcceptance;
 import net.chrisrichardson.ftgo.kitchenservice.domain.KitchenService;
@@ -34,7 +35,7 @@ public class KitchenController {
   }
 
   @RequestMapping(path="/tickets/{ticketId}/accept", method= RequestMethod.POST)
-  public void acceptTicket(@PathVariable long ticketId, @RequestBody TicketAcceptance ticketAcceptance) {
+  public void acceptTicket(@PathVariable long ticketId, @Valid @RequestBody TicketAcceptance ticketAcceptance) {
     // the role says "a restaurant", this says "the restaurant of this ticket"
     currentUser.mustBe(kitchenService.findOwnerOfTicket(ticketId).orElse(null));
     kitchenService.accept(ticketId, ticketAcceptance.getReadyBy());
