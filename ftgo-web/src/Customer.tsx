@@ -1,0 +1,144 @@
+import { useState } from 'react';
+import type { Order, OrderStatus, Restaurant } from './api';
+import { api, untilKnown } from './api';
+import { useAction, usePolling } from './hooks';
+import { AddressFields, Problem, readAddress, Slip } from './parts';
+
+const STATUS: Record<OrderStatus, { text: string; tone: 'wait' | 'good' | 'off' }> = {
+  APPROVAL_PENDING: { text: 'Checking', tone: 'wait' },
+  APPROVED: { text: 'Approved', tone: 'good' },
+  REJECTED: { text: 'Rejected', tone: 'off' },
+  CANCEL_PENDING: { text: 'Cancelling', tone: 'wait' },
+  CANCELLED: { text: 'Cancelled', tone: 'off' },
+  REVISION_PENDING: { text: 'Changing', tone: 'wait' },
+};
+
+const inCents = (price: string) => Math.round(Number(price) * 100);
+
+export function Customer() {
+  const { data: consumers, error, reload } = usePolling(api.myConsumers, 60_000);
+  if (!consumers) return <Problem text={error} />;
+  const consumer = consumers[0];
+  return consumer ? <Shop consumerId={consumer.consumerId} /> : <Welcome onDone={reload} />;
+}
+
+function Welcome({ onDone }: { onDone: () => Promise<void> }) {
+  const { busy, error, run } = useAction();
+  return (
+    <form className="narrow" action={form => run(async () => {
+      await api.createConsumer(String(form.get('firstName')), String(form.get('lastName')));
+      await onDone();
+    })}>
+      <h2>Who is the food for?</h2>
+      <div className="row">
+        <label>First name<input name="firstName" required autoComplete="given-name" /></label>
+        <label>Last name<input name="lastName" required autoComplete="family-name" /></label>
+      </div>
+      <button disabled={busy}>Save name</button>
+      <Problem text={error} />
+    </form>
+  );
+}
+
+function Shop({ consumerId }: { consumerId: number }) {
+  const restaurants = usePolling(api.restaurants, 10_000);
+  const orders = usePolling(() => untilKnown(() => api.orders(consumerId)));
+  const [placed, setPlaced] = useState<Order[]>([]);
+  const [chosen, setChosen] = useState<Restaurant>();
+
+  // The order history gets a new order from an event, so for a moment only this page knows it.
+  const known = orders.data ?? [];
+  const all = [...placed.filter(p => !known.some(k => k.orderId === p.orderId)), ...known];
+
+  return (
+    <div className="columns">
+      <section>
+        <h2>Restaurants</h2>
+        <Problem text={restaurants.error} />
+        {restaurants.data?.length === 0 && <p>No restaurant is open yet. A restaurant owner has to add one.</p>}
+        <ul className="choices">
+          {restaurants.data?.map(r => (
+            <li key={r.id}>
+              <button className="choice" aria-pressed={chosen?.id === r.id} onClick={() => setChosen(r)}>
+                <strong>{r.name}</strong>
+                <span>{r.menu.menuItems.map(i => i.name).join(', ')}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {chosen && <Menu key={chosen.id} restaurant={chosen} consumerId={consumerId} onPlaced={order => {
+          setPlaced(before => [order, ...before]);
+          setChosen(undefined);
+        }} />}
+      </section>
+      <section>
+        <h2>Your orders</h2>
+        <Problem text={orders.error} />
+        {all.length === 0 && <p>Nothing ordered yet.</p>}
+        <ul className="rail">
+          {all.map(o => <OrderSlip key={o.orderId} order={o} onChange={orders.reload} />)}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function OrderSlip({ order, onChange }: { order: Order; onChange: () => Promise<void> }) {
+  const { busy, error, run } = useAction();
+  const status = STATUS[order.status];
+  return (
+    <Slip title={`#${order.orderId}  ${order.restaurantName}`} stamp={status.text} tone={status.tone}>
+      {order.status === 'APPROVAL_PENDING' && <p>The kitchen and the card are being checked.</p>}
+      {order.status === 'APPROVED' &&
+        <button className="quiet" disabled={busy} onClick={() => run(async () => {
+          await api.cancelOrder(order.orderId);
+          await onChange();
+        })}>Cancel order</button>}
+      <Problem text={error} />
+    </Slip>
+  );
+}
+
+function Menu({ restaurant, consumerId, onPlaced }: {
+  restaurant: Restaurant; consumerId: number; onPlaced: (order: Order) => void;
+}) {
+  const { busy, error, run } = useAction();
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const items = restaurant.menu.menuItems;
+  const lineItems = items.map(i => ({ menuItemId: i.id, quantity: quantities[i.id] ?? 0 })).filter(l => l.quantity > 0);
+  const total = items.reduce((sum, i) => sum + inCents(i.price) * (quantities[i.id] ?? 0), 0) / 100;
+
+  const change = (id: string, by: number) =>
+    setQuantities(q => ({ ...q, [id]: Math.max(0, (q[id] ?? 0) + by) }));
+
+  return (
+    <form className="menu" onSubmit={event => {
+      event.preventDefault(); // and not "action", which would empty the address when the order fails
+      const address = readAddress(new FormData(event.currentTarget));
+      void run(async () => {
+        const { orderId } = await untilKnown(() => api.createOrder(consumerId, restaurant.id, address, lineItems));
+        onPlaced({ orderId: String(orderId), status: 'APPROVAL_PENDING', restaurantName: restaurant.name });
+      });
+    }}>
+      <h3>{restaurant.name}</h3>
+      <ul className="items">
+        {items.map(i => (
+          <li key={i.id}>
+            <span>{i.name}</span>
+            <span className="price">{i.price}</span>
+            <span className="stepper">
+              <button type="button" aria-label={`Less ${i.name}`} onClick={() => change(i.id, -1)}>−</button>
+              <output aria-label={`Number of ${i.name}`}>{quantities[i.id] ?? 0}</output>
+              <button type="button" aria-label={`More ${i.name}`} onClick={() => change(i.id, 1)}>+</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <AddressFields legend="Deliver to" />
+      <button disabled={busy || lineItems.length === 0}>
+        {lineItems.length === 0 ? 'Choose something to eat' : `Place order, ${total.toFixed(2)}`}
+      </button>
+      <Problem text={error} />
+    </form>
+  );
+}

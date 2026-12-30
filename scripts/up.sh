@@ -23,4 +23,6 @@ for x in consumer-service:8081 order-service:8082 kitchen-service:8083 restauran
 done
 code=$(wait_for_url http://localhost:8190/realms/ftgo/.well-known/openid-configuration)
 echo "$code keycloak"; [ "$code" = 200 ] || failed=1
+code=$(wait_for_url http://localhost:8087/)
+echo "$code web, http://localhost:8087"; [ "$code" = 200 ] || failed=1
 exit $failed

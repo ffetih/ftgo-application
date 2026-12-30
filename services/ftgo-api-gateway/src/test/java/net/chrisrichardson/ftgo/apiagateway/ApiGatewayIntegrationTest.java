@@ -38,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
                 "restaurant.destinations.restaurantServiceUrl=http://localhost:9999",
                 "restaurant.destinations.kitchenServiceUrl=http://localhost:9999",
                 "courier.destinations.deliveryServiceUrl=http://localhost:9999",
+                "web.destinations.webUrl=http://localhost:9999",
                 "consumer.destinations.consumerServiceUrl=http://localhost:9999"
                   })
 @EnableWireMock // a random port, in ${wiremock.server.port}

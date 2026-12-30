@@ -55,6 +55,8 @@ spec:
             value: http://ftgo-kitchen-service:8080
           - name: COURIER_DESTINATIONS_DELIVERYSERVICEURL
             value: http://ftgo-delivery-service:8080
+          - name: WEB_DESTINATIONS_WEBURL
+            value: http://ftgo-web
         livenessProbe:
           httpGet:
             path: /actuator/health

@@ -1,5 +1,6 @@
 package net.chrisrichardson.ftgo.apiagateway;
 
+import net.chrisrichardson.ftgo.apiagateway.web.WebConfiguration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -66,7 +67,7 @@ public class SecurityConfiguration {
                             !READ_ONLY.contains(request.getMethod()) && !request.getCookies().isEmpty())))
             .authorizeExchange(exchanges -> exchanges
                     .pathMatchers("/actuator/health/**").permitAll()
-                    .pathMatchers(HttpMethod.GET, "/", "/index.html").permitAll()
+                    .pathMatchers(HttpMethod.GET, WebConfiguration.FILES).permitAll()
                     .anyExchange().authenticated())
             // JavaScript cannot follow a redirect to a login page, so the page decides what to do with a 401
             .exceptionHandling(errors -> errors

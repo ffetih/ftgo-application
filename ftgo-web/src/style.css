@@ -1,0 +1,80 @@
+/* The kitchen order rail: paper slips under a steel bar. */
+:root {
+  --wall: #e4eae7;
+  --ink: #1b2a26;
+  --soft: #55665f;
+  --steel: #9aaba4;
+  --paper: #fffdf6;
+  --tomato: #b93219;
+  --herb: #1f6b41;
+  --mustard: #8a5a00;
+  --slip: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--wall);
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; color: var(--tomato); }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.1rem; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; padding: .9rem clamp(1rem, 4vw, 3rem); background: var(--paper); }
+header form { display: flex; align-items: center; gap: .75rem; margin-left: auto; }
+nav { display: flex; gap: .25rem; }
+nav button { background: none; color: var(--soft); }
+nav button[aria-current] { color: var(--ink); box-shadow: inset 0 -3px var(--tomato); border-radius: 0; }
+
+main { max-width: 72rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
+section { display: grid; gap: 1rem; align-content: start; }
+.columns { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.narrow { max-width: 32rem; }
+.login { display: grid; justify-items: start; gap: 1.25rem; padding-top: 18vh; }
+.login h1 { font-size: clamp(3.5rem, 12vw, 7rem); line-height: 1; }
+.login p { max-width: 26rem; font-size: 1.15rem; }
+
+button, .button { font: inherit; font-weight: 600; padding: .55rem 1rem; border: 0; border-radius: .35rem; background: var(--tomato); color: #fff; cursor: pointer; text-decoration: none; }
+button:hover:not(:disabled), .button:hover { filter: brightness(1.08); }
+button:disabled { background: #d3dbd7; color: var(--soft); cursor: default; }
+button.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--steel); }
+:focus-visible { outline: 3px solid #2f6fd0; outline-offset: 2px; }
+
+form { display: grid; gap: 1rem; }
+label { display: grid; gap: .25rem; font-size: .9rem; color: var(--soft); min-width: 0; }
+input, select { font: inherit; font-size: 1rem; width: 100%; padding: .5rem .6rem; border: 1px solid var(--steel); border-radius: .35rem; background: #fff; color: var(--ink); }
+fieldset { display: grid; gap: .75rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-weight: 600; padding: 0 0 .4rem; }
+fieldset .quiet { justify-self: start; }
+.row { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+.dish { grid-template-columns: 1fr 7rem; }
+
+.choices { display: grid; gap: .5rem; }
+.choice { display: grid; width: 100%; text-align: left; background: var(--paper); color: var(--ink); font-weight: 400; }
+.choice span { color: var(--soft); font-size: .9rem; }
+.choice[aria-pressed=true] { box-shadow: inset 4px 0 var(--tomato); }
+.menu { background: var(--paper); padding: 1.25rem; border-radius: .35rem; }
+.items li { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; align-items: center; padding: .5rem 0; }
+.items li + li { border-top: 1px dashed var(--steel); }
+.price { font-family: var(--slip); }
+.stepper { display: flex; align-items: center; gap: .25rem; }
+.stepper button { padding: .15rem .7rem; background: var(--wall); color: var(--ink); }
+.stepper output { min-width: 1.75rem; text-align: center; font-family: var(--slip); }
+
+.rail { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); align-items: start; border-top: 10px solid var(--steel); padding: 0 .5rem; }
+.rail:empty { display: none; }
+.slip { display: grid; gap: .6rem; justify-items: start; background: var(--paper); padding: 1.1rem 1rem 1.5rem; font-family: var(--slip); font-size: .92rem;
+  /* the torn edge of the paper */
+  --t: 6px; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(2 * var(--t)) 51% repeat-x, linear-gradient(#000 0 0) top / 100% 51% no-repeat; }
+.slip-head { display: flex; justify-content: space-between; gap: .75rem; width: 100%; white-space: pre-wrap; }
+.stamp { flex: none; align-self: start; padding: 0 .45rem; border: 2px solid; border-radius: .2rem; font-weight: 700; font-size: .8rem; }
+.wait { color: var(--mustard); }
+.good { color: var(--herb); }
+.off { color: var(--soft); }
+.slip dt { color: var(--soft); font-size: .85rem; }
+.slip dd + dt { margin-top: .5rem; }
+.accept { display: flex; align-items: end; gap: .6rem; font-family: "Segoe UI", system-ui, sans-serif; }
+.problem { padding: .6rem .8rem; background: #fbe6e1; color: #7c1f0e; border-radius: .35rem; }

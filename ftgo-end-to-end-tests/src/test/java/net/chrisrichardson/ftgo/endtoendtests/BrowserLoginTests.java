@@ -8,10 +8,13 @@ import org.junit.jupiter.api.Test;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The browser gets a session cookie from the gateway, never a token. */
 public class BrowserLoginTests {
@@ -37,6 +40,16 @@ public class BrowserLoginTests {
     assertEquals(200, me.statusCode());
     assertFalse(me.body().contains("eyJ"), "a token in the browser");
     return JsonPath.from(me.body());
+  }
+
+  @Test
+  public void shouldShowThePageWithoutALogin() {
+    HttpResponse<String> page = browser.get(GATEWAY + "/");
+    assertEquals(200, page.statusCode());
+
+    Matcher script = Pattern.compile("src=\"(/assets/[^\"]+)\"").matcher(page.body());
+    assertTrue(script.find(), page.body());
+    assertEquals(200, browser.get(GATEWAY + script.group(1)).statusCode());
   }
 
   @Test

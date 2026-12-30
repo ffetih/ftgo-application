@@ -266,6 +266,14 @@ services:
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-access_key}
       AWS_DYNAMODB_ENDPOINT_URL: http://dynamodblocal:8000
       AWS_REGION: ${AWS_REGION:-us-west-2}
+  # no port: open it through the gateway, http://localhost:8087
+  ftgo-web:
+    build:
+      context: ./ftgo-web
+      args:
+        nodeVersion: ${NODE_VERSION}
+        nginxVersion: ${NGINX_VERSION}
+
   ftgo-api-gateway:
     build: 
       context: ./services/ftgo-api-gateway
@@ -284,6 +292,7 @@ services:
       RESTAURANT_DESTINATIONS_RESTAURANTSERVICEURL: http://ftgo-restaurant-service:8080
       RESTAURANT_DESTINATIONS_KITCHENSERVICEURL: http://ftgo-kitchen-service:8080
       COURIER_DESTINATIONS_DELIVERYSERVICEURL: http://ftgo-delivery-service:8080
+      WEB_DESTINATIONS_WEBURL: http://ftgo-web
       # must be equal to "iss" in the token
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:8190/realms/ftgo
       # localhost is the container itself in here, so the keys come from another address
