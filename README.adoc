@@ -23,10 +23,8 @@ The application and its design are his work. The modernization is mine.
 | 12 | Web pages, and no token in the browser | `web` | link:https://github.com/ffetih/ftgo-application/compare/identity-provider..web[compare]
 |===
 
-After the upgrade the application gets new parts, again one at a time:
-
-* *Spring Modulith:* check the module boundaries inside a service with a test.
-* *Argo CD:* deploy to Kubernetes from Git.
+One part is still open: deploying to Kubernetes from Git with *Argo CD*. The Kubernetes files are the original ones.
+They still use ZooKeeper, and no test covers them.
 
 *How I know that it still works:* one script runs the same 72 tests after every step and compares them by name with
 the baseline: unit, integration, contract, component and end-to-end tests, with real MySQL, Kafka and DynamoDB.
