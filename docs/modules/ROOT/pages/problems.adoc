@@ -26,3 +26,6 @@ Fixed after step 12: missing or wrong data gets a 400, an unknown restaurant a 4
 . *A rejected payment would leave the order in `APPROVAL_PENDING`.* The saga asks the kitchen to cancel the ticket,
 but `Ticket.cancelCreate()` only threw an exception. Nobody noticed, because `accounting-service` never rejects a payment.
 Fixed after step 12.
+. *Changing the quantity of only one item does not work.* When an order has two items and the revision names one of them,
+the last step of the saga fails with `menu item id not found` in `OrderLineItems.updateLineItems()`.
+By then the kitchen has already confirmed the change. It works when the revision names every item of the order.
