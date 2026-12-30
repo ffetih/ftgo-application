@@ -53,8 +53,12 @@ fieldset .quiet { justify-self: start; }
 .dish { grid-template-columns: 1fr 7rem; }
 
 .choices { display: grid; gap: .5rem; }
-.choice { display: grid; width: 100%; text-align: left; background: var(--paper); color: var(--ink); font-weight: 400; }
+.choice { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; width: 100%; text-align: left; background: var(--paper); color: var(--ink); font-weight: 400; }
 .choice span { color: var(--soft); font-size: .9rem; }
+.choice > :first-child, .choice > :nth-child(2) { grid-column: 1; }
+.choice .open { grid-area: 1 / 2 / 3; align-self: center; padding: .35rem .8rem; border-radius: .35rem; background: var(--tomato); color: #fff; font-weight: 600; }
+.mine { color: var(--soft); }
+.mine strong { color: var(--ink); }
 .choice[aria-pressed=true] { box-shadow: inset 4px 0 var(--tomato); }
 .menu { background: var(--paper); padding: 1.25rem; border-radius: .35rem; }
 .items li { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; align-items: center; padding: .5rem 0; }

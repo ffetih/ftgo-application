@@ -23,9 +23,13 @@ export function Kitchen() {
         <h2>Tickets</h2>
         <button className="quiet" onClick={() => setAdding(true)}>Add a restaurant</button>
       </div>
-      <p>{restaurants.data.map(r => r.name).join(', ')}</p>
+      <ul className="mine">
+        {restaurants.data.map(r => <li key={r.id}>
+          <strong>{r.name}</strong> {r.menu.menuItems.map(i => `${i.name} ${i.price}`).join(', ')}
+        </li>)}
+      </ul>
       <Problem text={tickets.error} />
-      {tickets.data?.length === 0 && <p>No tickets yet. A new order appears here by itself.</p>}
+      {tickets.data?.length === 0 && <p>No tickets yet. When a customer orders, the ticket appears here and you can accept it.</p>}
       <ul className="rail">
         {tickets.data?.map(t =>
           <TicketSlip key={t.id} ticket={t} restaurant={nameOf(t.restaurantId)} onChange={tickets.reload} />)}

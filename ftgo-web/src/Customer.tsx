@@ -45,6 +45,8 @@ function Shop({ consumerId }: { consumerId: number }) {
   const orders = usePolling(() => untilKnown(() => api.orders(consumerId)));
   const [placed, setPlaced] = useState<Order[]>([]);
   const [chosen, setChosen] = useState<Restaurant>();
+  // nothing to choose from when there is only one
+  const open = chosen ?? (restaurants.data?.length === 1 ? restaurants.data[0] : undefined);
 
   // The order history gets a new order from an event, so for a moment only this page knows it.
   const known = orders.data ?? [];
@@ -53,20 +55,21 @@ function Shop({ consumerId }: { consumerId: number }) {
   return (
     <div className="columns">
       <section>
-        <h2>Restaurants</h2>
+        <h2>{open ? 'Restaurants' : 'Choose a restaurant'}</h2>
         <Problem text={restaurants.error} />
         {restaurants.data?.length === 0 && <p>No restaurant is open yet. A restaurant owner has to add one.</p>}
         <ul className="choices">
           {restaurants.data?.map(r => (
             <li key={r.id}>
-              <button className="choice" aria-pressed={chosen?.id === r.id} onClick={() => setChosen(r)}>
+              <button className="choice" aria-pressed={open?.id === r.id} onClick={() => setChosen(r)}>
                 <strong>{r.name}</strong>
                 <span>{r.menu.menuItems.map(i => i.name).join(', ')}</span>
+                {open?.id !== r.id && <span className="open">See menu</span>}
               </button>
             </li>
           ))}
         </ul>
-        {chosen && <Menu key={chosen.id} restaurant={chosen} consumerId={consumerId} onPlaced={order => {
+        {open && <Menu key={`${open.id}-${placed.length}`} restaurant={open} consumerId={consumerId} onPlaced={order => {
           setPlaced(before => [order, ...before]);
           setChosen(undefined);
         }} />}
@@ -74,7 +77,7 @@ function Shop({ consumerId }: { consumerId: number }) {
       <section>
         <h2>Your orders</h2>
         <Problem text={orders.error} />
-        {all.length === 0 && <p>Nothing ordered yet.</p>}
+        {all.length === 0 && <p>Nothing ordered yet. Choose something from a menu, add your address and place the order.</p>}
         <ul className="rail">
           {all.map(o => <OrderSlip key={o.orderId} order={o} onChange={orders.reload} />)}
         </ul>
