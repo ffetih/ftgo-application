@@ -8,6 +8,7 @@ import io.eventuate.tram.sagas.spring.inmemory.TramSagaInMemoryConfiguration;
 import io.eventuate.tram.testutil.TestMessageConsumer;
 import io.eventuate.tram.testutil.TestMessageConsumerFactory;
 import net.chrisrichardson.ftgo.common.Money;
+import net.chrisrichardson.ftgo.kitchenservice.api.CancelCreateTicket;
 import net.chrisrichardson.ftgo.kitchenservice.api.CreateTicket;
 import net.chrisrichardson.ftgo.kitchenservice.api.TicketDetails;
 import net.chrisrichardson.ftgo.kitchenservice.messagehandlers.KitchenServiceMessageHandlersConfiguration;
@@ -26,6 +27,8 @@ import org.springframework.context.annotation.Import;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(classes = KitchenServiceInMemoryIntegrationTest.TestConfiguration.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -64,6 +67,9 @@ public class KitchenServiceInMemoryIntegrationTest {
   @Autowired
   private RestaurantRepository restaurantRepository;
 
+  @Autowired
+  private TicketRepository ticketRepository;
+
   @Test
   public void shouldCreateTicket() {
 
@@ -84,6 +90,22 @@ public class KitchenServiceInMemoryIntegrationTest {
 
     testMessageConsumer.assertHasReplyTo(messageId);
 
+  }
+
+  @Test
+  public void shouldCancelTicketOfRejectedOrder() {
+    long orderId = 1000;
+    TestMessageConsumer testMessageConsumer = testMessageConsumerFactory.make();
+
+    String createId = commandProducer.send("kitchenService", null, new CreateTicket(1, orderId, new TicketDetails()),
+            testMessageConsumer.getReplyChannel(), withSagaCommandHeaders());
+    testMessageConsumer.assertHasReplyTo(createId);
+
+    String cancelId = commandProducer.send("kitchenService", null, new CancelCreateTicket(orderId),
+            testMessageConsumer.getReplyChannel(), withSagaCommandHeaders());
+    testMessageConsumer.assertHasReplyTo(cancelId);
+
+    assertEquals(TicketState.CANCELLED, ticketRepository.findById(orderId).get().getState());
   }
 
   private Map<String, String> withSagaCommandHeaders() {

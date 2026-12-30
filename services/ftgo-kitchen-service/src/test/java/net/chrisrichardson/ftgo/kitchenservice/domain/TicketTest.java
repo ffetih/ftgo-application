@@ -24,4 +24,13 @@ public class TicketTest {
     assertThrows(UnsupportedStateTransitionException.class, () -> ticket.accept(readyBy));
   }
 
+  @Test
+  public void shouldCancelCreate() {
+    Ticket ticket = new Ticket(1, 2L, new TicketDetails());
+    ticket.cancelCreate();
+    assertEquals(TicketState.CANCELLED, ticket.getState());
+
+    assertThrows(UnsupportedStateTransitionException.class, ticket::confirmCreate);
+  }
+
 }

@@ -1,7 +1,6 @@
 package net.chrisrichardson.ftgo.kitchenservice.domain;
 
 import io.eventuate.tram.events.aggregates.ResultWithDomainEvents;
-import net.chrisrichardson.ftgo.common.NotYetImplementedException;
 import net.chrisrichardson.ftgo.common.RevisedOrderLineItem;
 import net.chrisrichardson.ftgo.common.UnsupportedStateTransitionException;
 import net.chrisrichardson.ftgo.kitchenservice.api.TicketDetails;
@@ -68,7 +67,13 @@ public class Ticket {
   }
 
   public List<TicketDomainEvent> cancelCreate() {
-    throw new NotYetImplementedException();
+    switch (state) {
+      case CREATE_PENDING:
+        state = TicketState.CANCELLED;
+        return emptyList(); // nobody has heard of this ticket yet, see confirmCreate
+      default:
+        throw new UnsupportedStateTransitionException(state);
+    }
   }
 
 
