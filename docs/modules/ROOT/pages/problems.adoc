@@ -15,3 +15,6 @@ Fixed in xref:keycloak.adoc[step 9].
 The CDC service is not deployed, so sagas would never move forward.
 . *`GET /accounts/\{accountId}` always answers 200.* It never looks in the database, it only sends back the id from the URL.
 So the end-to-end tests do not really check that the account of a new consumer exists.
+. *An accepted ticket kept the state `AWAITING_ACCEPTANCE`,* because the assignment was inside a comment. Fixed in xref:web.adoc[step 12].
+. *An order was never delivered when no courier was available* at the moment the ticket was accepted. Fixed in xref:web.adoc[step 12].
+. *Every courier could change the availability of every other courier.* Fixed in xref:web.adoc[step 12].

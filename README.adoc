@@ -20,6 +20,7 @@ The application and its design are his work. The modernization is mine.
 | 9 | Spring Security and Keycloak | `keycloak` | link:https://github.com/ffetih/ftgo-application/compare/kafka-kraft..keycloak[compare]
 | 10 | Roles | `roles` | link:https://github.com/ffetih/ftgo-application/compare/keycloak..roles[compare]
 | 11 | A real identity provider | `identity-provider` | link:https://github.com/ffetih/ftgo-application/compare/roles..identity-provider[compare]
+| 12 | Web pages, and no token in the browser | `web` | link:https://github.com/ffetih/ftgo-application/compare/identity-provider..web[compare]
 |===
 
 After the upgrade the application gets new parts, again one at a time:
@@ -29,7 +30,7 @@ After the upgrade the application gets new parts, again one at a time:
 
 *How I know that it still works:* one script runs the same 72 tests after every step and compares them by name with
 the baseline: unit, integration, contract, component and end-to-end tests, with real MySQL, Kafka and DynamoDB.
-Steps 9 and 10 add a login and roles on purpose, so they bring 14 new tests.
+Steps 9, 10 and 12 add a login, roles and web pages on purpose, so they bring 26 new tests.
 A step is done only when no test is missing or broken and all 8 services are healthy.
 
 ----

@@ -63,7 +63,7 @@ So `RolesTest` does not look at the annotation. It starts a small web applicatio
 
 * *A role is not ownership.* Rita can accept a ticket of every restaurant, not only of her own, and Carl can change the
 availability of another courier. The services do not know yet which user a restaurant or a courier belongs to.
-The solution is the same as for the orders in step 9.
+The solution is the same as for the orders in step 9. Fixed in xref:web.adoc[step 12].
 * *`GET /accounts/\{accountId}` needs only a token.* It returns no data, see xref:problems.adoc[Problems found].
 
 == Result

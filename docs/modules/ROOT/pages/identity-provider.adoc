@@ -64,5 +64,5 @@ The browser still had a session of Rita, so the login page asked only for a pass
 == Known limits
 
 * *Every client of the tenant is accepted.* The services check the issuer, but not which application asked for the token (`azp`).
-With one client this is fine. With a second one they should check it.
+That is fine while all clients of the tenant belong to FTGO. With one of somebody else they should check it.
 * *The access token lives 5 minutes*, and `login.py` does not refresh it.

@@ -1,0 +1,102 @@
+= Step 12: Web pages, and no token in the browser
+
+Tag: `web`. link:{repo}/compare/identity-provider..web[Compare the code]
+
+Until now a saga was something to look at in Jaeger. Now a customer can watch it: an order starts as "Checking",
+four services talk to each other, and it becomes "Approved" on the page.
+
+image::web-order.png[A customer chooses food on the left and sees three orders on the right: checking, approved and cancelled]
+
+React and TypeScript, one page per role:
+
+[cols="1,3",options="header"]
+|===
+| Who | Page
+| Customer | restaurants with their menus, an order, and the state of all orders
+| Restaurant | open a restaurant, see the tickets and accept them
+| Courier | start and stop taking deliveries, see where to pick up and where to bring
+|===
+
+image::web-tickets.png[A restaurant sees two tickets, one is new and has a button to accept it]
+
+== Where is the token?
+
+The first idea is to keep the access token in the browser. Then every script on the page can read it,
+also one that somebody managed to inject. So the API gateway keeps it. This is called _backend for frontend_ (BFF).
+
+....
+browser -- session cookie --> API gateway -- access token --> services
+program -- access token ----> API gateway -- access token --> services
+....
+
+It works like a hotel. The guest gets a room card, not the key of the safe.
+
+* `SecurityConfiguration` has two filter chains. A request with a token works as before, so the tests and the scripts did not change.
+A request without one can use the session.
+* On every route the gateway takes the cookie away and puts the token in.
+* The cookie is `HttpOnly`, so JavaScript cannot read it. A test logs in and checks that there is no token in the answer.
+* Logging out ends the session at Keycloak too. Otherwise the next login asks for no password.
+
+== A cookie brings CSRF back
+
+A browser sends a cookie by itself, also when the page of somebody else sends the request. A token in a header does not have this problem.
+
+So a `POST` with a cookie needs a second value, from the cookie `XSRF-TOKEN`. Our page can read that cookie and sends it back in a header.
+The page of somebody else cannot.
+
+== One address
+
+The pages are files in an nginx container, and the gateway is in front of it. The browser sees one address for the pages and the API.
+So the cookie works, and there is no CORS configuration.
+
+Node is not needed on your computer. The image build checks the types and runs the tests of the pages, and stops if something is wrong.
+
+== What the pages needed from the services
+
+A page needs lists, and a list asks: *whose?*
+
+[cols="2,3",options="header"]
+|===
+| New | Who sees what
+| `GET /restaurants` | everybody sees all restaurants, with `?mine=true` only their own
+| `GET /tickets` | only the tickets of your own restaurants
+| `POST /tickets/\{id}/accept` | the role was not enough: now it must be *your* restaurant
+| `GET /couriers/me`, `POST /couriers/me/availability` | always yourself
+|===
+
+The kitchen learns the owner of a restaurant from the event `RestaurantCreated`, like the order service learns the owner of a consumer in step 9.
+
+For couriers there was a simpler way. The old address was `/couriers/\{courierId}/availability`, and Carl could send the number of another courier.
+Now it is `me`. There is no number to send, so there is nothing to check.
+
+== What the pages have to know about events
+
+* *A new customer cannot order at once.* The order service hears about the customer from an event, a moment later, and answers 403 until then.
+The page tries again for a few seconds.
+* *A new order is not in the order history yet.* The page shows it as "Checking" and replaces it when the history has it.
+
+== What went wrong on the way
+
+* *An accepted ticket was never accepted.* The line that changes the state was inside a comment, because a line break was missing:
+`// Verify that readyBy is in the futurestate = TicketState.ACCEPTED;`. No test looked at the state. Now one does.
+* *Nobody to deliver.* If no courier was available when a ticket was accepted, `delivery-service` threw an exception and the order was never delivered.
+The tests always had a courier. Now the delivery waits, and the next available courier gets it.
+* *A contract test failed that had nothing to do with the change.* The component scan of the kitchen also finds the configuration of another test,
+and that one brings the controllers. A new dependency of a controller made it visible.
+
+== With identity-provider
+
+The same pages work with the login of xref:identity-provider.adoc[step 11]. See xref:running.adoc[Running and testing].
+
+== Known limits
+
+* *Sessions are in the memory of the gateway.* After a restart everybody has to log in again, and a second gateway would not know the session.
+Spring Session with Redis would solve that.
+* *The pages ask again every few seconds.* Simple, and good enough here. Server-sent events would be faster.
+* *The services use the time of their container, UTC, and send it without a zone.* The page has to know that.
+* *A courier who becomes available in the same moment in which a ticket is accepted can miss that delivery.* It comes when the courier starts the next time.
+* *There is no "picked up" and no "delivered".* The original application stops there too.
+
+== Result
+
+98 tests: the 86 from before, none missing, and 12 new ones. The pages have 5 more tests of their own.

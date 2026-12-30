@@ -21,6 +21,7 @@ The application and its design are his work. The modernization is mine.
 | 9 | xref:keycloak.adoc[Spring Security and Keycloak] | `keycloak` | link:{repo}/compare/kafka-kraft..keycloak[compare]
 | 10 | xref:roles.adoc[Roles] | `roles` | link:{repo}/compare/keycloak..roles[compare]
 | 11 | xref:identity-provider.adoc[A real identity provider] | `identity-provider` | link:{repo}/compare/roles..identity-provider[compare]
+| 12 | xref:web.adoc[Web pages, and no token in the browser] | `web` | link:{repo}/compare/identity-provider..web[compare]
 |===
 
 == What comes next
@@ -34,7 +35,7 @@ After the upgrade the application gets new parts, again one at a time:
 
 One thing changes per step. After each step the same 72 tests run again and are compared by name with the baseline:
 unit, integration, contract, component and end-to-end tests, with real MySQL, Kafka and DynamoDB.
-Steps 9 and 10 add a login and roles on purpose, so they bring 14 new tests.
+Steps 9, 10 and 12 add a login, roles and web pages on purpose, so they bring 26 new tests.
 A step is done only when no test is missing or broken and all 8 services are healthy.
 
 == What I would tell another team

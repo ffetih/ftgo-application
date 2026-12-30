@@ -17,14 +17,14 @@ When the services are running:
 [cols="2,3",options="header"]
 |===
 | Address | What it is
-| http://localhost:8087 | API gateway
+| http://localhost:8087 | the web pages, and the API gateway
 | http://localhost:8082/swagger-ui/index.html | Swagger UI of the order service
 | http://localhost:16686 | Jaeger
 | http://localhost:8190 | Keycloak, `admin` / `admin`
 |===
 
-Every request needs a token. The test realm has four users: the customers `alice` and `bob`,
-`rita` (role `restaurant`) and `carl` (role `courier`):
+Every request needs a token or, in the browser, a login. The test realm has five users, the password is the name: the customers `alice` and `bob`,
+`rita` and `ron` (role `restaurant`) and `carl` (role `courier`):
 
 ----
 curl -H "Authorization: Bearer $(scripts/token.sh alice)" http://localhost:8087/orders/1
@@ -36,6 +36,6 @@ This needs https://github.com/ffetih/identity-provider[identity-provider] with a
 
 ----
 TENANT_SECRET=... scripts/identity-provider/setup.sh     # once
-COMPOSE_FILE=docker-compose.yml:docker-compose.identity-provider.yml scripts/up.sh
+COMPOSE_FILE=docker-compose.yml:docker-compose.identity-provider.yml scripts/up.sh            # then open http://localhost:8087
 TOKEN=$(scripts/identity-provider/login.py)              # prints the address of the login page
 ----
