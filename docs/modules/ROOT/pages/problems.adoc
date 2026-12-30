@@ -3,10 +3,11 @@
 Not caused by the upgrade. Not fixed yet, unless it says so.
 
 [arabic]
-. *A service stops listening after one bad event.* When an event handler throws an exception, the consumer terminates.
-The health endpoint still returns 200. In `delivery-service` an order for an unknown restaurant is enough.
-In `order-service` and `kitchen-service` it was a menu item without a price. The API does not accept such an item any more,
-but the consumers are still not protected.
+. *A service stopped listening after one bad event.* When an event handler threw an exception, the consumer terminated,
+and the health endpoint still returned 200. In `delivery-service` an order for an unknown restaurant was enough.
+Fixed after step 12 in the module `common-messaging`: the event is tried 5 times, then it is skipped.
+The whole event is written to the log (search for `Skipped event`), and `/actuator/health` shows how many were skipped
+since the start. Nothing sends a skipped event again. When the database is away, no event is skipped, the service waits.
 . *`delivery-service` calls itself `ftgo-order-service`* in logs and Zipkin (`spring.application.name`).
 Fixed in step 5.
 . *`consumer-service` has no Zipkin address* in `docker-compose.yml`, so its traces are lost. Fixed in step 5:

@@ -26,6 +26,11 @@
     </dependency>
     <dependency>
       <groupId>net.chrisrichardson.ftgo</groupId>
+      <artifactId>common-messaging</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>net.chrisrichardson.ftgo</groupId>
       <artifactId>common-security</artifactId>
       <version>${project.version}</version>
     </dependency>
