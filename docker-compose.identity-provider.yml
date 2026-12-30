@@ -3,7 +3,7 @@
 # The tests need the test realm, so they do not work in this mode.
 
 x-identity-provider: &identity-provider
-  environment:
+  environment: &issuer
     SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://id.localtest.me:8080/realms/ftgo
     SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://id.localtest.me:8080/realms/ftgo/protocol/openid-connect/certs
   extra_hosts:
@@ -27,3 +27,9 @@ services:
     <<: *identity-provider
   ftgo-api-gateway:
     <<: *identity-provider
+    environment:
+      <<: *issuer
+      # the login for the web pages
+      FTGO_LOGIN_BROWSERURL: http://id.localtest.me:8080/realms/ftgo
+      FTGO_LOGIN_SERVERURL: http://id.localtest.me:8080/realms/ftgo
+    env_file: scripts/identity-provider/ftgo-web.env # setup.sh writes it

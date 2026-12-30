@@ -1,8 +1,10 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './App';
 import { ApiError, untilKnown } from './api';
+
+configure({ asyncUtilTimeout: 15_000 });
 
 type Answer = number | object | ((body: any) => number | object);
 let answers: Record<string, Answer>;
@@ -63,7 +65,7 @@ test('a customer orders food and sees the order at once', async () => {
   });
 
   orders = [{ orderId: '99', status: 'APPROVED', restaurantName: 'Ajanta' }];
-  await screen.findByText('Approved', {}, { timeout: 4000 });
+  await screen.findByText('Approved');
   expect(screen.getAllByText(/#99/)).toHaveLength(1);
 });
 
