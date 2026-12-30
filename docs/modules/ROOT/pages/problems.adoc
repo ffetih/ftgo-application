@@ -3,8 +3,10 @@
 Not caused by the upgrade. Not fixed yet, unless it says so.
 
 [arabic]
-. *`delivery-service` stops listening after one bad message.* An order for an unknown restaurant
-throws an exception and the consumer terminates. The health endpoint still returns 200.
+. *A service stops listening after one bad event.* When an event handler throws an exception, the consumer terminates.
+The health endpoint still returns 200. In `delivery-service` an order for an unknown restaurant is enough.
+In `order-service` and `kitchen-service` it was a menu item without a price. The API does not accept such an item any more,
+but the consumers are still not protected.
 . *`delivery-service` calls itself `ftgo-order-service`* in logs and Zipkin (`spring.application.name`).
 Fixed in step 5.
 . *`consumer-service` has no Zipkin address* in `docker-compose.yml`, so its traces are lost. Fixed in step 5:
@@ -18,3 +20,8 @@ So the end-to-end tests do not really check that the account of a new consumer e
 . *An accepted ticket kept the state `AWAITING_ACCEPTANCE`,* because the assignment was inside a comment. Fixed in xref:web.adoc[step 12].
 . *An order was never delivered when no courier was available* at the moment the ticket was accepted. Fixed in xref:web.adoc[step 12].
 . *Every courier could change the availability of every other courier.* Fixed in xref:web.adoc[step 12].
+. *Nobody checked the requests.* An order with a negative quantity was accepted, and an unknown restaurant was an error 500.
+Fixed after step 12: missing or wrong data gets a 400, an unknown restaurant a 404. Orders sent with gRPC are still not checked.
+. *A rejected payment would leave the order in `APPROVAL_PENDING`.* The saga asks the kitchen to cancel the ticket,
+but `Ticket.cancelCreate()` only threw an exception. Nobody noticed, because `accounting-service` never rejects a payment.
+Fixed after step 12.
