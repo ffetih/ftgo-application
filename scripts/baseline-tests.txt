@@ -70,6 +70,7 @@ net.chrisrichardson.ftgo.kitchenservice.domain.TicketDomainEventPublisherTest.ve
 net.chrisrichardson.ftgo.kitchenservice.domain.TicketTest.shouldAcceptOnlyOnce
 net.chrisrichardson.ftgo.kitchenservice.domain.TicketTest.shouldCancelCreate
 net.chrisrichardson.ftgo.kitchenservice.web.KitchenControllerTest.shouldAcceptTicket
+net.chrisrichardson.ftgo.kitchenservice.web.KitchenControllerTest.shouldAnswerConflictWhenTicketIsAlreadyAccepted
 net.chrisrichardson.ftgo.kitchenservice.web.KitchenControllerTest.shouldRejectMissingTime
 net.chrisrichardson.ftgo.kitchenservice.web.KitchenControllerTest.shouldRejectTimeInThePast
 net.chrisrichardson.ftgo.messaging.FailedEventSkipperTest.shouldLeaveCommandsAlone

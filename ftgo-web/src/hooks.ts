@@ -5,6 +5,7 @@ export function explain(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 401) return 'Your session has ended. Reload the page and log in again.';
     if (error.status === 403) return 'You are not allowed to do this.';
+    if (error.status === 409) return 'Too late, this has already changed.';
     if (error.status >= 500) return 'The service cannot answer now. Try again in a moment.';
   }
   return 'That did not work. Try again.';

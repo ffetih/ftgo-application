@@ -1,12 +1,14 @@
 package net.chrisrichardson.ftgo.kitchenservice.web;
 
 import jakarta.validation.Valid;
+import net.chrisrichardson.ftgo.common.UnsupportedStateTransitionException;
 import net.chrisrichardson.ftgo.kitchenservice.api.TicketLineItem;
 import net.chrisrichardson.ftgo.kitchenservice.api.web.TicketAcceptance;
 import net.chrisrichardson.ftgo.kitchenservice.domain.KitchenService;
 import net.chrisrichardson.ftgo.kitchenservice.domain.Ticket;
 import net.chrisrichardson.ftgo.kitchenservice.domain.TicketState;
 import net.chrisrichardson.ftgo.security.CurrentUser;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,6 +41,12 @@ public class KitchenController {
     // the role says "a restaurant", this says "the restaurant of this ticket"
     currentUser.mustBe(kitchenService.findOwnerOfTicket(ticketId).orElse(null));
     kitchenService.accept(ticketId, ticketAcceptance.getReadyBy());
+  }
+
+  // for example the ticket is already accepted, or the order was cancelled in the meantime
+  @ExceptionHandler(UnsupportedStateTransitionException.class)
+  @ResponseStatus(HttpStatus.CONFLICT)
+  public void ticketIsInAnotherState() {
   }
 
   private TicketResponse makeTicketResponse(Ticket ticket) {

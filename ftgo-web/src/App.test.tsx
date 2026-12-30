@@ -90,6 +90,19 @@ test('a restaurant accepts a ticket', async () => {
   expect(new Date(requests[0]!.body.readyBy + 'Z').getTime()).toBeGreaterThan(Date.now());
 });
 
+test('a restaurant accepts a ticket that is already accepted', async () => {
+  answers = {
+    'GET /me': { name: 'rita', roles: ['restaurant'] },
+    'GET /restaurants?mine=true': [{ id: 3, name: 'Ajanta', menu: { menuItems: [] } }],
+    'GET /tickets': [{ id: 99, restaurantId: 3, state: 'AWAITING_ACCEPTANCE', readyBy: null, lineItems: [] }],
+    'POST /tickets/99/accept': 409,
+  };
+  render(<App />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Accept' }));
+
+  await screen.findByText('Too late, this has already changed.');
+});
+
 test('a courier starts to take deliveries', async () => {
   let available = false;
   const address = (street1: string) => ({ street1, city: 'Oakland', state: 'CA', zip: '94612' });

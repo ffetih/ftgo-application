@@ -1,6 +1,8 @@
 package net.chrisrichardson.ftgo.kitchenservice.web;
 
+import net.chrisrichardson.ftgo.common.UnsupportedStateTransitionException;
 import net.chrisrichardson.ftgo.kitchenservice.domain.KitchenService;
+import net.chrisrichardson.ftgo.kitchenservice.domain.TicketState;
 import net.chrisrichardson.ftgo.security.CurrentUser;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -8,6 +10,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.LocalDateTime;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -35,6 +40,12 @@ public class KitchenControllerTest {
   public void shouldRejectMissingTime() throws Exception {
     accept("{}", 400);
     verifyNoInteractions(kitchenService);
+  }
+
+  @Test
+  public void shouldAnswerConflictWhenTicketIsAlreadyAccepted() throws Exception {
+    doThrow(new UnsupportedStateTransitionException(TicketState.ACCEPTED)).when(kitchenService).accept(anyLong(), any());
+    accept("{\"readyBy\": \"" + LocalDateTime.now().plusHours(1) + "\"}", 409);
   }
 
   private void accept(String body, int expectedStatus) throws Exception {
