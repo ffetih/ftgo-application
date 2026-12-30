@@ -21,6 +21,7 @@ import org.springframework.context.annotation.Import;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static java.util.Collections.singleton;
 import static java.util.Collections.singletonList;
@@ -139,14 +140,13 @@ public class OrderHistoryDaoDynamoDbTest {
     assertNotContainsOrderId(orderId, orders);
   }
 
-  // FIXME
-//  @Test
-//  public void shouldFindOrderByRestaurantName() {
-//    OrderHistory result = dao.findOrderHistory(consumerId, new OrderHistoryFilter().withKeywords(singleton(restaurantName)));
-//    assertNotNull(result);
-//    List<Order> orders = result.getOrders();
-//    assertContainsOrderId(orderId, orders);
-//  }
+  @Test
+  public void shouldFindOrderByRestaurantName() {
+    OrderHistory result = dao.findOrderHistory(consumerId, new OrderHistoryFilter().withKeywords(singleton(restaurantName)));
+    assertNotNull(result);
+    List<Order> orders = result.getOrders();
+    assertContainsOrderId(orderId, orders);
+  }
 
   @Test
   public void shouldFindOrderByMenuItem() {
@@ -156,6 +156,22 @@ public class OrderHistoryDaoDynamoDbTest {
     assertContainsOrderId(orderId, orders);
   }
 
+
+  @Test
+  public void shouldFindOrdersWithAnyOfTheKeywords() {
+    String lambOrderId = "lamb" + orderId;
+    Order lambOrder = new Order(lambOrderId, consumerId, OrderState.APPROVAL_PENDING, singletonList(new OrderLineItem("-1", "Lamb 65", Money.ZERO, 1)), null, restaurantId, restaurantName);
+    lambOrder.setCreationDate(DateTime.now().minusDays(1));
+    dao.addOrder(lambOrder, eventSource);
+
+    List<Order> both = dao.findOrderHistory(consumerId, new OrderHistoryFilter().withKeywords(Set.of("Chicken", "Lamb"))).getOrders();
+    assertContainsOrderId(orderId, both);
+    assertContainsOrderId(lambOrderId, both);
+
+    List<Order> lambOnly = dao.findOrderHistory(consumerId, new OrderHistoryFilter().withKeywords(Set.of("Lamb", "Pizza"))).getOrders();
+    assertContainsOrderId(lambOrderId, lambOnly);
+    assertNotContainsOrderId(orderId, lambOnly);
+  }
 
   @Test
   public void shouldReturnOrdersSorted() {

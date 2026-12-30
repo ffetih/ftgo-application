@@ -23,6 +23,6 @@ public class Expressions {
       return s2;
     if (StringUtils.isBlank(s2))
       return s1;
-    return String.format("(%s) AND (%s)", s1, s2);
+    return String.format("(%s) OR (%s)", s1, s2);
   }
 }

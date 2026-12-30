@@ -279,7 +279,7 @@ public class OrderHistoryDaoDynamoDb implements OrderHistoryDao {
     String cuisinesExpression = "";
     int idx = 0;
     for (String cuisine : keywords) {
-      String var = ":keyword" + idx;
+      String var = ":keyword" + idx++;
       String cuisineExpression = String.format("contains(keywords, %s)", var);
       cuisinesExpression = Expressions.or(cuisinesExpression, cuisineExpression);
       expressionAttributeValuesBuilder.put(var, cuisine);
