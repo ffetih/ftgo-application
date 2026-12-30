@@ -31,21 +31,28 @@ export function App() {
   const current = pages.find(p => p.name === chosen) ?? pages[0]!;
   return (
     <>
-      <header>
-        <h1>FTGO</h1>
-        {pages.length > 1 && <nav>
-          {pages.map(p => (
-            <button key={p.name} aria-current={p === current ? 'page' : undefined} onClick={() => setChosen(p.name)}>
-              {p.name}
-            </button>
-          ))}
-        </nav>}
-        {/* a form and not fetch(): the browser has to follow the redirect to Keycloak and back */}
-        <form method="post" action="/logout">
-          <input type="hidden" name="_csrf" value={csrfToken()} />
-          <span>{me.name}</span>
-          <button className="quiet">Log out</button>
-        </form>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <h1 className="brand">FTGO</h1>
+          {pages.length > 1 && <nav aria-label="Pages">
+            {pages.map(p => (
+              <button
+                key={p.name}
+                type="button"
+                aria-current={p === current ? 'page' : undefined}
+                onClick={() => setChosen(p.name)}
+              >
+                {p.name}
+              </button>
+            ))}
+          </nav>}
+          {/* a form and not fetch(): the browser has to follow the redirect to Keycloak and back */}
+          <form className="account" method="post" action="/logout">
+            <input type="hidden" name="_csrf" value={csrfToken()} />
+            <span className="user-name">{me.name}</span>
+            <button className="quiet">Log out</button>
+          </form>
+        </div>
       </header>
       <main><current.Page /></main>
     </>
@@ -55,11 +62,14 @@ export function App() {
 function Login() {
   const failed = new URLSearchParams(location.search).get('login') === 'failed';
   return (
-    <main className="login">
-      <h1>FTGO</h1>
-      <p>Order from a kitchen near you, and watch the order on its way.</p>
-      <a className="button" href="/oauth2/authorization/ftgo">Log in</a>
-      <Problem text={failed ? 'The login did not work. Try again.' : undefined} />
+    <main className="login-shell">
+      <section className="login-card">
+        <p className="eyebrow">Food to Go</p>
+        <h1>FTGO</h1>
+        <p>Order from a kitchen near you, and watch the order on its way.</p>
+        <a className="button" href="/oauth2/authorization/ftgo">Log in</a>
+        <Problem text={failed ? 'The login did not work. Try again.' : undefined} />
+      </section>
     </main>
   );
 }

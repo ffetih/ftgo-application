@@ -6,13 +6,24 @@ export function Slip({ title, stamp, tone, children }: {
   title: string; stamp: string; tone: 'wait' | 'good' | 'off'; children?: ReactNode;
 }) {
   return (
-    <li className="slip">
-      <div className="slip-head">
-        <strong>{title}</strong>
-        <span className={`stamp ${tone}`}>{stamp}</span>
+    <li className="slip-slot">
+      <div className="slip">
+        <div className="slip-head">
+          <strong className="slip-title">{title}</strong>
+          <span className={`stamp ${tone}`}>{stamp}</span>
+        </div>
+        {children}
       </div>
-      {children}
     </li>
+  );
+}
+
+export function EmptyState({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="empty">
+      <p className="empty-title">{title}</p>
+      <p className="empty-text">{text}</p>
+    </div>
   );
 }
 

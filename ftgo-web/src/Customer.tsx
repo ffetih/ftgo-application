@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Order, OrderStatus, Restaurant } from './api';
 import { api, untilKnown } from './api';
 import { useAction, usePolling } from './hooks';
-import { AddressFields, Problem, readAddress, Slip } from './parts';
+import { AddressFields, EmptyState, Problem, readAddress, Slip } from './parts';
 
 const STATUS: Record<OrderStatus, { text: string; tone: 'wait' | 'good' | 'off' }> = {
   APPROVAL_PENDING: { text: 'Checking', tone: 'wait' },
@@ -25,18 +25,20 @@ export function Customer() {
 function Welcome({ onDone }: { onDone: () => Promise<void> }) {
   const { busy, error, run } = useAction();
   return (
-    <form className="narrow" action={form => run(async () => {
-      await api.createConsumer(String(form.get('firstName')), String(form.get('lastName')));
-      await onDone();
-    })}>
-      <h2>Who is the food for?</h2>
-      <div className="row">
-        <label>First name<input name="firstName" required autoComplete="given-name" /></label>
-        <label>Last name<input name="lastName" required autoComplete="family-name" /></label>
-      </div>
-      <button disabled={busy}>Save name</button>
-      <Problem text={error} />
-    </form>
+    <section className="card narrow">
+      <form action={form => run(async () => {
+        await api.createConsumer(String(form.get('firstName')), String(form.get('lastName')));
+        await onDone();
+      })}>
+        <h2>Who is the food for?</h2>
+        <div className="row">
+          <label>First name<input name="firstName" required autoComplete="given-name" /></label>
+          <label>Last name<input name="lastName" required autoComplete="family-name" /></label>
+        </div>
+        <button disabled={busy}>Save name</button>
+        <Problem text={error} />
+      </form>
+    </section>
   );
 }
 
@@ -57,11 +59,16 @@ function Shop({ consumerId }: { consumerId: number }) {
       <section>
         <h2>{open ? 'Restaurants' : 'Choose a restaurant'}</h2>
         <Problem text={restaurants.error} />
-        {restaurants.data?.length === 0 && <p>No restaurant is open yet. A restaurant owner has to add one.</p>}
+        {restaurants.data?.length === 0 && (
+          <EmptyState
+            title="No restaurant is open yet"
+            text="A restaurant owner has to add one before you can order."
+          />
+        )}
         <ul className="choices">
           {restaurants.data?.map(r => (
             <li key={r.id}>
-              <button className="choice" aria-pressed={open?.id === r.id} onClick={() => setChosen(r)}>
+              <button type="button" className="choice" aria-pressed={open?.id === r.id} onClick={() => setChosen(r)}>
                 <strong>{r.name}</strong>
                 <span>{r.menu.menuItems.map(i => i.name).join(', ')}</span>
                 {open?.id !== r.id && <span className="open">See menu</span>}
@@ -75,9 +82,17 @@ function Shop({ consumerId }: { consumerId: number }) {
         }} />}
       </section>
       <section>
-        <h2>Your orders</h2>
+        <div className="heading">
+          <h2>Your orders</h2>
+          {all.length > 0 && <span className="count">{all.length}</span>}
+        </div>
         <Problem text={orders.error} />
-        {all.length === 0 && <p>Nothing ordered yet. Choose something from a menu, add your address and place the order.</p>}
+        {all.length === 0 && (
+          <EmptyState
+            title="Nothing ordered yet"
+            text="Choose something from a menu, add your address and place the order."
+          />
+        )}
         <ul className="rail">
           {all.map(o => <OrderSlip key={o.orderId} order={o} onChange={orders.reload} />)}
         </ul>
@@ -91,9 +106,9 @@ function OrderSlip({ order, onChange }: { order: Order; onChange: () => Promise<
   const status = STATUS[order.status];
   return (
     <Slip title={`#${order.orderId}  ${order.restaurantName}`} stamp={status.text} tone={status.tone}>
-      {order.status === 'APPROVAL_PENDING' && <p>The kitchen and the card are being checked.</p>}
+      {order.status === 'APPROVAL_PENDING' && <p className="slip-note">The kitchen and the card are being checked.</p>}
       {order.status === 'APPROVED' &&
-        <button className="quiet" disabled={busy} onClick={() => run(async () => {
+        <button type="button" className="quiet" disabled={busy} onClick={() => run(async () => {
           await api.cancelOrder(order.orderId);
           await onChange();
         })}>Cancel order</button>}
@@ -115,7 +130,7 @@ function Menu({ restaurant, consumerId, onPlaced }: {
     setQuantities(q => ({ ...q, [id]: Math.max(0, (q[id] ?? 0) + by) }));
 
   return (
-    <form className="menu" onSubmit={event => {
+    <form className="card menu" onSubmit={event => {
       event.preventDefault(); // and not "action", which would empty the address when the order fails
       const address = readAddress(new FormData(event.currentTarget));
       void run(async () => {
@@ -123,21 +138,29 @@ function Menu({ restaurant, consumerId, onPlaced }: {
         onPlaced({ orderId: String(orderId), status: 'APPROVAL_PENDING', restaurantName: restaurant.name });
       });
     }}>
-      <h3>{restaurant.name}</h3>
+      <div className="menu-head">
+        <h3>{restaurant.name}</h3>
+        <span className="menu-sub">Menu</span>
+      </div>
       <ul className="items">
-        {items.map(i => (
-          <li key={i.id}>
-            <span>{i.name}</span>
-            <span className="price">{i.price}</span>
-            <span className="stepper">
-              <button type="button" aria-label={`Less ${i.name}`} onClick={() => change(i.id, -1)}>−</button>
-              <output aria-label={`Number of ${i.name}`}>{quantities[i.id] ?? 0}</output>
-              <button type="button" aria-label={`More ${i.name}`} onClick={() => change(i.id, 1)}>+</button>
-            </span>
-          </li>
-        ))}
+        {items.map(i => {
+          const count = quantities[i.id] ?? 0;
+          return (
+            <li key={i.id} className={count > 0 ? 'picked' : undefined}>
+              <span className="item-name">{i.name}</span>
+              <span className="price">{i.price}</span>
+              <span className="stepper">
+                <button type="button" aria-label={`Less ${i.name}`} onClick={() => change(i.id, -1)}>−</button>
+                <output aria-label={`Number of ${i.name}`}>{count}</output>
+                <button type="button" aria-label={`More ${i.name}`} onClick={() => change(i.id, 1)}>+</button>
+              </span>
+            </li>
+          );
+        })}
       </ul>
-      <AddressFields legend="Deliver to" />
+      <div className="menu-section">
+        <AddressFields legend="Deliver to" />
+      </div>
       <button disabled={busy || lineItems.length === 0}>
         {lineItems.length === 0 ? 'Choose something to eat' : `Place order, ${total.toFixed(2)}`}
       </button>
