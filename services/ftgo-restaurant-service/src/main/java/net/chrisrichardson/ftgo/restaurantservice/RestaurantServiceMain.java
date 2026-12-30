@@ -1,5 +1,6 @@
 package net.chrisrichardson.ftgo.restaurantservice;
 
+import net.chrisrichardson.eventstore.examples.customersandorders.commonswagger.CommonSwaggerConfiguration;
 import net.chrisrichardson.ftgo.common.CommonJsonMapperInitializer;
 import tools.jackson.databind.json.JsonMapper;
 import io.eventuate.tram.spring.jdbckafka.TramJdbcKafkaConfiguration;
@@ -10,7 +11,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 
 @SpringBootApplication
-@Import(TramJdbcKafkaConfiguration.class)
+@Import({TramJdbcKafkaConfiguration.class, CommonSwaggerConfiguration.class})
 public class RestaurantServiceMain {
 
   @Bean

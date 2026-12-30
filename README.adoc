@@ -201,7 +201,8 @@ curl -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8087/restaurants
 ```
 
-The Swagger UIs show the API of each service. They cannot send a token yet, so a request from there gets a 401.
+You can also call each service from its Swagger UI. Click "Authorize" first and paste the output of `scripts/token.sh alice`,
+or of `scripts/token.sh rita` to create a restaurant:
 
 * Consumers - `http://localhost:8081/swagger-ui/index.html`
 * Restaurants - `http://localhost:8084/swagger-ui/index.html`
