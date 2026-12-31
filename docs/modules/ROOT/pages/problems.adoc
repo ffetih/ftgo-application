@@ -26,6 +26,13 @@ Fixed after step 12: missing or wrong data gets a 400, an unknown restaurant a 4
 . *A rejected payment would leave the order in `APPROVAL_PENDING`.* The saga asks the kitchen to cancel the ticket,
 but `Ticket.cancelCreate()` only threw an exception. Nobody noticed, because `accounting-service` never rejects a payment.
 Fixed after step 12.
-. *Changing the quantity of only one item does not work.* When an order has two items and the revision names one of them,
-the last step of the saga fails with `menu item id not found` in `OrderLineItems.updateLineItems()`.
-By then the kitchen has already confirmed the change. It works when the revision names every item of the order.
+. *Changing the quantity of only one item did not work.* When an order had two items and the revision named one of them,
+the last step of the saga failed. By then the kitchen had already confirmed the change. Fixed after step 12: an item
+that is not named stays as it is.
+. *The kitchen does not see a changed quantity.* `Ticket.confirmReviseTicket()` gets the new quantities and does not use them.
+The order says 10, and the ticket still says 5.
+. *A ticket that was accepted twice was an error 500.* Fixed after step 12: the answer is 409, and the page says that it is too late.
+. *A search for several keywords in the order history did not work.* Every keyword overwrote the one before, and "or" was an "and".
+Fixed after step 12: an order with any of the keywords is found.
+. *The minimum for an order was never set,* and the check was the wrong way round. It was removed after step 12, because it
+could not do anything useful.

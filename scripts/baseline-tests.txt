@@ -89,6 +89,7 @@ net.chrisrichardson.ftgo.orderservice.domain.OrderServiceTest.shouldCreateOrder
 net.chrisrichardson.ftgo.orderservice.domain.OrderTest.shouldAuthorize
 net.chrisrichardson.ftgo.orderservice.domain.OrderTest.shouldCalculateTotal
 net.chrisrichardson.ftgo.orderservice.domain.OrderTest.shouldCreateOrder
+net.chrisrichardson.ftgo.orderservice.domain.OrderTest.shouldReviseOnlyOneOfTwoItems
 net.chrisrichardson.ftgo.orderservice.domain.OrderTest.shouldReviseOrder
 net.chrisrichardson.ftgo.orderservice.domain.RestaurantJpaTest.shouldSaveAndLoadRestaurant
 net.chrisrichardson.ftgo.orderservice.domain.RestaurantJpaTest.shouldSaveRestaurantTwice

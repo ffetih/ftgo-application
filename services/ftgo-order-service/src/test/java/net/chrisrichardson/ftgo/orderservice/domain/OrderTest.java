@@ -1,12 +1,14 @@
 package net.chrisrichardson.ftgo.orderservice.domain;
 
 import io.eventuate.tram.events.aggregates.ResultWithDomainEvents;
+import net.chrisrichardson.ftgo.common.Money;
 import net.chrisrichardson.ftgo.common.RevisedOrderLineItem;
 import net.chrisrichardson.ftgo.orderservice.OrderDetailsMother;
 import net.chrisrichardson.ftgo.orderservice.RestaurantMother;
 import net.chrisrichardson.ftgo.orderservice.api.events.OrderAuthorized;
 import net.chrisrichardson.ftgo.orderservice.api.events.OrderCreatedEvent;
 import net.chrisrichardson.ftgo.orderservice.api.events.OrderDomainEvent;
+import net.chrisrichardson.ftgo.orderservice.api.events.OrderLineItem;
 import net.chrisrichardson.ftgo.orderservice.api.events.OrderState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,5 +68,23 @@ public class OrderTest {
     order.confirmRevision(orderRevision);
 
     assertEquals(CHICKEN_VINDALOO_PRICE.multiply(10), order.getOrderTotal());
+  }
+
+  @Test
+  public void shouldReviseOnlyOneOfTwoItems() {
+    Money breadPrice = new Money("2.50");
+    List<OrderLineItem> lineItems = List.of(
+            new OrderLineItem("1", "Chicken Vindaloo", CHICKEN_VINDALOO_PRICE, 5),
+            new OrderLineItem("2", "Naan", breadPrice, 3));
+    Order twoItems = Order.createOrder(CONSUMER_ID, AJANTA_RESTAURANT, OrderDetailsMother.DELIVERY_INFORMATION, lineItems).result;
+    twoItems.noteApproved();
+    OrderRevision orderRevision = new OrderRevision(Optional.empty(), singletonList(new RevisedOrderLineItem(10, "1")));
+    Money expectedTotal = CHICKEN_VINDALOO_PRICE.multiply(10).add(breadPrice.multiply(3));
+
+    assertEquals(expectedTotal, twoItems.revise(orderRevision).result.getNewOrderTotal());
+    twoItems.confirmRevision(orderRevision);
+
+    assertEquals(expectedTotal, twoItems.getOrderTotal());
+    assertEquals(OrderState.APPROVED, twoItems.getState());
   }
 }
